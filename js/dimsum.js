@@ -586,7 +586,10 @@
   function updateHint(){
     if(!hintEl) return;
     if(S.eating) hintEl.textContent = '냠냠냠~ 냠냠 먹는 중! 😋';
-    else if(S.active < 0) hintEl.textContent = '🛒 딤섬 트럭! 찜통 3개 중 하나를 톡 골라요';
+    else if(S.active < 0){
+      const leftBaskets = S.round.filter(b => remaining(b) > 0).length;
+      hintEl.textContent = '🛒 딤섬 트럭! 남은 찜통 ' + leftBaskets + '개 중 하나를 톡!';
+    }
     else if(!S.open) hintEl.textContent = '🎋 찜통 뚜껑을 톡! 눌러서 열어 봐요';
     else if(remaining(S.round[S.active]) === 0) hintEl.textContent = S.plate.length ? '🥢 간장 콕! 이제 😋 냠냠 먹어 볼까요?' : '🧺 이 찜통은 비었어요. 트럭이 다시 와요!';
     else if(S.plate.length > 0 && S.soy) hintEl.textContent = '🥢 간장 콕! 딤섬을 더 담거나 😋 냠냠!';
