@@ -41,6 +41,28 @@
   let IMG = {};
   let piecesBox, hintEl, wrapBtn, resetBtn, wrapPanel, pickPanel, hintWrap, keepsake, keepsakeName;
   let tabBtns, stepBtns, wrapBackBtn;
+  let keepsakeTimer = null, keepsakeOutTimer = null;
+  const KEEPSAKE_MS = 1800; // 완성 팝업은 1.8초 뒤 스르륵 사라져요 (톡 누르면 바로 사라짐)
+
+  function hideKeepsake(){
+    if(keepsakeTimer){ clearTimeout(keepsakeTimer); keepsakeTimer = null; }
+    if(!keepsake || keepsake.hidden) return;
+    keepsake.classList.add('out');
+    clearTimeout(keepsakeOutTimer);
+    keepsakeOutTimer = setTimeout(() => {
+      if(keepsake) keepsake.hidden = true;
+      if(keepsake) keepsake.classList.remove('out');
+    }, 220);
+  }
+  function showKeepsake(name){
+    if(!keepsake) return;
+    clearTimeout(keepsakeOutTimer);
+    if(keepsakeName) keepsakeName.textContent = name || '';
+    keepsake.classList.remove('out');
+    keepsake.hidden = false;
+    if(keepsakeTimer) clearTimeout(keepsakeTimer);
+    keepsakeTimer = setTimeout(hideKeepsake, KEEPSAKE_MS);
+  }
 
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -110,6 +132,7 @@
 
   function selectPiece(i){
     if(S.mode !== 'pick') return;
+    hideKeepsake();
     S.sel = i;
     const p = S.pieces[i];
     if(!p) return;
@@ -129,9 +152,9 @@
       return;
     }
     S.mode = mode;
+    hideKeepsake();
     if(mode === 'wrap'){
       S.wrapStep = 0; S.lidT = 1; S.bowT = 1; S.celebrated = false;
-      if(keepsake) keepsake.hidden = true;
     }
     tabBtns.forEach(t => t.classList.toggle('on', t.dataset.btab === mode));
     if(pickPanel) pickPanel.hidden = mode !== 'pick';
@@ -167,15 +190,14 @@
       S.wrapStep = 3; S.bowT = 0;
       LP.sfx.ribbon();
       const p = S.pieces[S.sel];
-      if(keepsakeName) keepsakeName.textContent = p ? p.full : '';
       LP.sparks(fx, 50, 48, 14, ['🎀','✨','🩵','🤍','⭐']);
-      setTimeout(() => { if(S.wrapStep === 3){ LP.sfx.ding(); if(keepsake) keepsake.hidden = false; LP.host.cheer('boutique'); } }, 420);
+      setTimeout(() => { if(S.wrapStep === 3){ LP.sfx.ding(); showKeepsake(p && p.full); LP.host.cheer('boutique'); } }, 420);
       LP.toast('🎀 하얀 리본까지 완벽한 티파니 블루 박스!', 2200);
     }
     updateWrapUI();
   }
   function resetShowcase(){
-    if(keepsake) keepsake.hidden = true;
+    hideKeepsake();
     S.mode = 'pick'; S.wrapStep = 0;
     makePieces();
     if(wrapBtn) wrapBtn.disabled = true;
@@ -442,7 +464,7 @@
     LP.tap(wrapBtn, () => { if(S.sel < 0){ LP.toast('먼저 보석을 골라 주세요 ✨'); return; } setMode('wrap'); });
     LP.tap(resetBtn, resetShowcase);
     LP.tap(wrapBackBtn, () => { setMode('pick'); });
-    LP.tap(keepsake, () => { LP.sparks(fx, 50, 48, 8, ['🎀','✨','🩵']); LP.sfx.sparkle(); });
+    LP.tap(keepsake, () => { hideKeepsake(); LP.sparks(fx, 50, 48, 6, ['🎀','✨','🩵']); LP.sfx.tick(); });
 
     loadAll().then(() => {
       makePieces();
@@ -458,7 +480,7 @@
     },
     leave(){ active = false; cancelAnimationFrame(raf); },
     state: S,
-    debug: { selectPiece, setMode, doWrapStep, resetShowcase, makePieces }
+    debug: { selectPiece, setMode, doWrapStep, resetShowcase, makePieces, hideKeepsake, showKeepsake }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

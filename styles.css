@@ -449,12 +449,13 @@ body.on-snap #watermark{display:none;}
    ========================================================= */
 .walk-body{padding:0;overflow:hidden;}
 .walk-body::before{display:none;}
-.walk-stage{position:absolute;inset:0;z-index:1;overflow:hidden;background:#1a120c;}
-.walk-frame{position:absolute;inset:0;opacity:0;transition:opacity .85s ease;}
-.walk-frame.on{opacity:1;}
-.walk-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 58%;transition:transform 1.05s cubic-bezier(.25,.8,.3,1);will-change:transform;}
+.walk-stage{position:absolute;inset:0;z-index:1;overflow:hidden;background:#1a120c;touch-action:none;}
+.walk-ui{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:min(100%, calc(100dvh * 0.5625));z-index:8;pointer-events:none;}
+.walk-ui button{pointer-events:auto;}
+.walk-track{position:absolute;left:0;top:0;height:100%;display:flex;width:max-content;will-change:transform;transform-origin:0% 58%;}
+.walk-strip{height:100%;width:auto;flex:none;display:block;pointer-events:none;user-select:none;}
 .walk-veil{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(18,10,5,.42) 0%,rgba(18,10,5,0) 24%,rgba(16,9,4,0) 58%,rgba(14,8,4,.62) 100%);}
-.walk-hud{position:absolute;top:8.6%;left:50%;transform:translateX(-50%);z-index:9;max-width:90%;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.walk-hud{position:absolute;top:7.4%;left:50%;transform:translateX(-50%);z-index:9;max-width:90%;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;}
 .walk-badge{
   display:inline-block;font-family:var(--jua);font-size:12.5px;color:#4a2a12;white-space:nowrap;
   background:rgba(255,248,236,.95);border:2px solid #81d8d0;padding:5px 12px 4px;border-radius:999px;
@@ -467,27 +468,32 @@ body.on-snap #watermark{display:none;}
   display:inline-block;font-family:var(--jua);font-size:11px;color:#fff2d8;white-space:nowrap;
   background:rgba(40,25,12,.78);border:1.5px solid rgba(255,214,150,.45);padding:3px 10px 2px;border-radius:999px;
 }
-.walk-progress{position:absolute;left:8%;right:8%;bottom:19.4%;height:9px;z-index:9;border-radius:999px;background:rgba(40,25,12,.62);border:1.5px solid rgba(255,214,150,.5);overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.25);}
-.walk-progress span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd36b,#e8852f 55%,#81d8d0);transition:width .9s cubic-bezier(.25,.8,.3,1);}
-.walk-bar{position:absolute;left:7%;right:7%;bottom:9.6%;display:flex;gap:6px;justify-content:center;z-index:10;}
-.wbtn{font-size:12.5px;padding:9px 10px 8px;box-shadow:0 3px 0 rgba(20,10,4,.5);}
+.walk-progress{position:absolute;left:0;right:0;top:0;height:6px;z-index:9;border-radius:0;background:rgba(40,25,12,.5);overflow:hidden;box-shadow:none;pointer-events:none;}
+.walk-progress span{display:block;height:100%;width:0%;border-radius:0;background:linear-gradient(90deg,#ffd36b,#e8852f 55%,#81d8d0);transition:width .2s linear;}
+.walk-tip{display:inline-block;z-index:9;pointer-events:none;margin-top:1px;
+  font-family:var(--jua);font-size:11px;line-height:1.15;color:#fff2d8;white-space:nowrap;
+  background:rgba(40,25,12,.7);border:1.4px solid rgba(255,214,150,.42);padding:4px 12px 3px;border-radius:999px;
+  transition:opacity .5s;}
+.walk-tip.hide{opacity:0;}
+.walk-bar{position:absolute;left:8%;right:8%;bottom:8.2%;display:flex;gap:6px;justify-content:center;z-index:10;}
+.wbtn{font-size:12px;padding:8px 10px 7px;box-shadow:0 3px 0 rgba(20,10,4,.5);}
 .wbtn.main{background:linear-gradient(180deg,#e08a3c,#b5551c);border-color:#7f3a10;color:#fff6e6;text-shadow:0 1px 0 rgba(0,0,0,.25);}
 .wbtn.main:disabled{opacity:.78;}
 .wbtn.main.on{background:linear-gradient(180deg,#ffe9bc,#f5b95c);border-color:#b3761f;color:#5a2a08;text-shadow:none;}
 .tiffany-go{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:22.4%;z-index:11;
-  font-size:13.5px;padding:10px 16px 9px;white-space:nowrap;
+  position:absolute;right:3.4%;bottom:15.4%;z-index:11;
+  font-size:12px;padding:8px 12px 7px;white-space:nowrap;
   background:linear-gradient(180deg,#d9f6f2,#81d8d0);border-color:#3aa79e;color:#0f4d48;
   box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,.7);
-  animation:tiffanyPulse 1.6s infinite;
+  animation:tiffanyPulse 1.9s infinite;
 }
-.tiffany-go:active,.tiffany-go.pressed{transform:translateX(-50%) translateY(2px);}
+.tiffany-go:active,.tiffany-go.pressed{transform:translateY(2px);}
 @keyframes tiffanyPulse{
   0%{box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,.75);}
   70%{box-shadow:0 3px 0 #237a73, 0 0 0 14px rgba(129,216,208,0);}
   100%{box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,0);}
 }
-.walk-copy{bottom:1.5%;}
+.walk-copy{bottom:1.2%;}
 
 /* =========================================================
    3-2. 💎 티파니 & 루이비통 부티크
@@ -520,9 +526,11 @@ body.on-snap #watermark{display:none;}
   width:max-content;max-width:86%;padding:8px 16px 8px;border-radius:18px;text-align:center;
   background:linear-gradient(180deg,rgba(255,253,247,.97),rgba(240,251,249,.96));
   border:2.5px solid #81d8d0;box-shadow:0 4px 0 rgba(35,122,115,.5), 0 10px 22px rgba(0,0,0,.3);
-  animation:kcPop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:none;
+  animation:kcPop .45s cubic-bezier(.3,1.6,.5,1);pointer-events:auto;cursor:pointer;
 }
 @keyframes kcPop{0%{transform:translateX(-50%) scale(.6);opacity:0;}100%{transform:translateX(-50%) scale(1);opacity:1;}}
+.keepsake-card.out{animation:kcOut .22s ease-in forwards;pointer-events:none;}
+@keyframes kcOut{0%{transform:translateX(-50%) scale(1);opacity:1;}100%{transform:translateX(-50%) translateY(-10px) scale(.82);opacity:0;}}
 .kc-ico{font-size:20px;line-height:1;}
 .kc-title{font-family:var(--jua);font-size:13.5px;color:#0f4d48;line-height:1.15;}
 .kc-name{font-family:var(--jua);font-size:12px;color:#5a3a22;line-height:1.2;}
@@ -532,10 +540,16 @@ body.on-snap #watermark{display:none;}
    3-3. 🥯 베이글 & 🧁 컵케이크
    ========================================================= */
 .bakery-body .chip-grid{gap:4px;}
+.bakery-body #bakery-canvas{cursor:pointer;}
 .chip.tool{font-size:11px;padding:6px 4px 5px;gap:3px;border-radius:12px;min-width:0;box-shadow:0 1.5px 0 rgba(90,55,25,.24);}
 .chip.tool .ci{font-size:13px;}
+.chip.tool.sel{background:linear-gradient(180deg,#fff5d8,#ffd98a);border-color:#d99a3a;color:#5a3008;animation:toolPulse 1.4s infinite;}
+.chip.tool.sel .ci{display:inline-block;animation:toolBob .8s ease-in-out infinite;}
+@keyframes toolPulse{0%,100%{box-shadow:0 1.5px 0 rgba(90,55,25,.24),0 0 0 0 rgba(217,154,58,.55);}60%{box-shadow:0 1.5px 0 rgba(90,55,25,.24),0 0 0 7px rgba(217,154,58,0);}}
+@keyframes toolBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px) scale(1.1);}}
 .chip.tool.done{background:linear-gradient(180deg,#e7f4e4,#c4e2bd);border-color:#7fb586;color:#27512f;}
 .chip.tool.done::after{content:' ✓';font-family:var(--body);font-weight:800;}
+.chip.tool.sel.done{background:linear-gradient(180deg,#fff5d8,#c9edb8);border-color:#d99a3a;color:#3f5a1c;}
 #bagel-kind .chip,#cupcake-color .chip{font-size:11.5px;padding:5px 10px 4px;}
 #cupcake-color .chip.on[data-fcolor="lavender"]{background:linear-gradient(180deg,#efe6fb,#d6c2f3);border-color:#a78bd8;color:#4b3178;}
 #cupcake-color .chip.on[data-fcolor="mint"]{background:linear-gradient(180deg,#e2f7ec,#b4e6cd);border-color:#5fb98b;color:#1f5b3c;}
@@ -593,6 +607,7 @@ body.on-snap #watermark{display:none;}
    3-5. 🥟 차이나타운 딤섬 레스토랑
    ========================================================= */
 .dimsum-body .stage-card{max-width:min(480px, calc((100dvh - 330px) * 1.2857));}
+.dimsum-body #dimsum-canvas{cursor:pointer;}
 .dimsum-status{font-family:var(--jua);font-size:12px;line-height:1.2;color:#0f4d48;text-align:center;background:linear-gradient(180deg,#e9fbf8,#c9f1ec);border:1.5px solid #81d8d0;border-radius:999px;padding:5px 10px 4px;box-shadow:0 1.5px 0 rgba(35,122,115,.25);}
 .chip.soy-btn{font-size:12px;padding:7px 12px 6px;width:100%;max-width:280px;background:linear-gradient(180deg,#fffaf0,#ffe7bf);border-color:#d99a3a;color:#6a3d0e;}
 
@@ -740,13 +755,14 @@ body.on-snap #watermark{display:none;}
   .chip.soy-btn{font-size:15px;padding:10px 16px 9px;max-width:340px;}
 
   /* 전체 화면 무대형 방 (산책 · 장난감) */
-  .walk-hud{top:7.4%;}
+  .walk-hud{top:7%;}
   .walk-badge{font-size:19px;padding:8px 20px 7px;}
   .walk-count{font-size:15px;padding:4px 14px 3px;}
+  .walk-tip{font-size:14px;padding:6px 16px 5px;}
   .walk-bar{gap:12px;bottom:6.4%;left:18%;right:18%;}
-  .wbtn{font-size:17px;padding:12px 20px 11px;}
-  .tiffany-go{font-size:19px;padding:13px 24px 12px;bottom:20.4%;}
-  .walk-progress{bottom:18.6%;left:22%;right:22%;}
+  .wbtn{font-size:16px;padding:11px 18px 10px;}
+  .tiffany-go{font-size:16px;padding:11px 18px 10px;bottom:14.2%;right:4%;}
+  .walk-progress{height:8px;}
   .toys-ui{padding:8% 10% 8%;gap:8px;}
   .toys-copy{bottom:1.4%;}
 

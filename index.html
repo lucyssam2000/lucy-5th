@@ -17,7 +17,7 @@
 @font-face{font-family:'Jua';src:url('assets/Jua-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'Pretendard';src:url('assets/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
 </style>
-<link rel="stylesheet" href="styles.css?v=1.0">
+<link rel="stylesheet" href="styles.css?v=2.0">
 </head>
 <body>
 <video id="snap-video" class="visually-hidden" playsinline muted></video>
@@ -156,25 +156,28 @@
       <div class="scene-back" style="background-image:url('assets/room-walk-1.webp')"></div>
       <div class="scene-inner" id="walk-scene" data-theme="day">
         <div class="walk-stage" id="walk-stage">
-          <div class="walk-frame" data-frame="0"><img src="assets/room-walk-1.webp" alt="센트럴파크 남쪽 그랜드 아미 플라자, 단풍나무와 은행나무가 잎을 흩날리며 5번가로 이어지는 가을 산책길" draggable="false"></div>
-          <div class="walk-frame" data-frame="1"><img src="assets/room-walk-2.webp" alt="5번가 도로를 따라 오른쪽에 초록 지붕의 플라자 호텔, 왼쪽에 유리 큐브 애플스토어가 보이는 1인칭 풍경" draggable="false"></div>
-          <div class="walk-frame" data-frame="2"><img src="assets/room-walk-3.webp" alt="왼쪽으로 긴 여행 가방과 가죽 소품이 진열된 루이비통 부티크 쇼윈도가 있는 5번가 인도" draggable="false"></div>
-          <div class="walk-frame" data-frame="3"><img src="assets/room-walk-4.webp" alt="티파니 블루 어닝과 파란 선물 상자가 빛나는 티파니 플래그십 매장 앞" draggable="false"></div>
+          <div class="walk-track" id="walk-track">
+            <img class="walk-strip" src="assets/walk-pano.webp" alt="센트럴파크 그랜드 아미 플라자에서 플라자 호텔, 유리 큐브 애플스토어, 루이비통, 티파니 플래그십까지 이어지는 황금빛 가을 5번가 수채화 파노라마" draggable="false">
+            <img class="walk-strip" src="assets/walk-pano.webp" alt="" aria-hidden="true" draggable="false">
+          </div>
         </div>
         <div class="leaffall" id="walk-leaves" aria-hidden="true"></div>
         <div class="walk-veil" aria-hidden="true"></div>
-        <div class="walk-hud">
-          <span class="walk-badge" id="walk-badge">🌳 그랜드 아미 플라자 · 센트럴파크</span>
-          <span class="walk-count" id="walk-count">걸음 0 / 12</span>
-        </div>
-        <div class="walk-progress" aria-hidden="true"><span id="walk-progress-fill"></span></div>
-        <div class="walk-bar">
-          <button class="chip wbtn main" id="walk-step" type="button">🚶 한 걸음 걷기</button>
-          <button class="chip wbtn" id="walk-auto" type="button" aria-pressed="false">🚶‍♀️ 자동 산책</button>
-        </div>
-        <button class="chip wbtn tiffany-go" id="walk-to-tiffany" type="button" hidden>💎 티파니 들어가기</button>
-        <div class="copy-line walk-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
       </div>
+    </div>
+    <div class="walk-ui">
+      <div class="walk-progress" aria-hidden="true"><span id="walk-progress-fill"></span></div>
+      <div class="walk-hud">
+        <span class="walk-badge" id="walk-badge">🌳 그랜드 아미 플라자 · 센트럴파크</span>
+        <span class="walk-count" id="walk-count">🚶 걸음 0 · 한 바퀴 0%</span>
+        <span class="walk-tip" id="walk-tip">👆 좌우로 밀어 둘러보기</span>
+      </div>
+      <button class="chip wbtn tiffany-go" id="walk-to-tiffany" type="button">💎 티파니 들어가기</button>
+      <div class="walk-bar">
+        <button class="chip wbtn main" id="walk-step" type="button" aria-pressed="true">⏸️ 잠깐 멈추기</button>
+        <button class="chip wbtn" id="walk-auto" type="button" aria-pressed="true">🚶‍♀️ 자동 산책</button>
+      </div>
+      <div class="copy-line walk-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
     </div>
   </div>
 </section>
@@ -254,7 +257,7 @@
           <button class="tab" type="button" role="tab" data-btab2="cupcake">🧁 매그놀리아 컵케이크</button>
         </div>
         <div class="stage-card" id="bakery-stage-card">
-          <canvas id="bakery-canvas" width="900" height="700" aria-label="따뜻한 나무 식탁 위에서 뉴욕 베이글과 매그놀리아 컵케이크를 만드는 무대"></canvas>
+          <canvas id="bakery-canvas" width="900" height="700" aria-label="따뜻한 나무 식탁 위 커다란 뉴욕 베이글과 매그놀리아 컵케이크 — 토핑을 고르고 직접 톡 눌러 올린 뒤 냠냠 먹는 무대"></canvas>
           <div class="stage-fx" id="bakery-fx" aria-hidden="true"></div>
         </div>
       </div>
@@ -265,7 +268,7 @@
             <button class="chip on" type="button" data-kind="plain"><span class="ci">🍥</span>플레인</button>
             <button class="chip" type="button" data-kind="everything"><span class="ci">🌾</span>어니씽</button>
           </div>
-          <p class="ctrl-hint" id="bagel-hint">베이글에 크림치즈를 듬뿍! 토핑을 골라 쏙쏙 올려요</p>
+          <p class="ctrl-hint" id="bagel-hint">토핑을 고르고, 베이글을 톡 눌러 발라요!</p>
           <div class="chip-grid" id="bagel-tools">
             <button class="chip tool" type="button" data-ftop="cream"><span class="ci">🧀</span>크림치즈</button>
             <button class="chip tool" type="button" data-ftop="salmon"><span class="ci">🐟</span>훈제연어</button>
@@ -286,7 +289,7 @@
             <button class="chip" type="button" data-fcolor="lavender"><span class="ci">💜</span>라벤더</button>
             <button class="chip" type="button" data-fcolor="mint"><span class="ci">🌿</span>민트</button>
           </div>
-          <p class="ctrl-hint" id="cupcake-hint">버터크림을 높이높이 짜고 토핑을 올려요!</p>
+          <p class="ctrl-hint" id="cupcake-hint">토핑을 고르고, 컵케이크를 톡 눌러 올려요!</p>
           <div class="chip-grid" id="cupcake-tools">
             <button class="chip tool" type="button" data-ctop="frosting"><span class="ci">🍦</span>버터크림</button>
             <button class="chip tool" type="button" data-ctop="sprinkles"><span class="ci">🌈</span>스프링클</button>
@@ -358,13 +361,13 @@
     <div class="room-grid">
       <div class="stage-col">
         <div class="stage-card" id="dimsum-stage-card">
-          <canvas id="dimsum-canvas" width="900" height="700" aria-label="김이 모락모락 나는 대나무 찜통 세 개와 하얀 접시, 간장 종지가 놓인 딤섬 식탁 무대"></canvas>
+          <canvas id="dimsum-canvas" width="900" height="700" aria-label="딤섬 트럭의 찜통 세 개를 골라 식탁으로 가져와 뚜껑을 열고, 한 찜통에 담긴 딤섬 2~3개를 접시에 담아 냠냠 먹는 무대"></canvas>
           <div class="stage-fx" id="dimsum-fx" aria-hidden="true"></div>
         </div>
       </div>
       <div class="ctrl-col">
         <div class="ctrl-panel" id="dimsum-panel">
-          <p class="ctrl-hint" id="dimsum-hint">김 나는 찜통 뚜껑을 톡! 열고, 딤섬을 톡 눌러 접시에 담아요</p>
+          <p class="ctrl-hint" id="dimsum-hint">🛒 딤섬 트럭! 찜통 3개 중 하나를 톡 골라요</p>
           <div class="dimsum-status" id="dimsum-status">🥟 접시에 담은 딤섬: 0개</div>
           <div class="btn-row">
             <button id="dimsum-soy" class="chip soy-btn" type="button"><span class="ci">🥢</span>간장·생강채 콕!</button>
@@ -446,13 +449,13 @@
   </div>
 </section>
 
-<script src="js/core.js?v=1.0"></script>
-<script src="js/walk.js?v=1.0"></script>
-<script src="js/boutique.js?v=1.0"></script>
-<script src="js/bakery.js?v=1.0"></script>
-<script src="js/toys.js?v=1.0"></script>
-<script src="js/dimsum.js?v=1.0"></script>
-<script src="js/snap.js?v=1.0"></script>
-<script src="js/main.js?v=1.0"></script>
+<script src="js/core.js?v=2.0"></script>
+<script src="js/walk.js?v=2.0"></script>
+<script src="js/boutique.js?v=2.0"></script>
+<script src="js/bakery.js?v=2.0"></script>
+<script src="js/toys.js?v=2.0"></script>
+<script src="js/dimsum.js?v=2.0"></script>
+<script src="js/snap.js?v=2.0"></script>
+<script src="js/main.js?v=2.0"></script>
 </body>
 </html>

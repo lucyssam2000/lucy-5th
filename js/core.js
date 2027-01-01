@@ -122,6 +122,7 @@
     walk2: 'assets/room-walk-2.webp',
     walk3: 'assets/room-walk-3.webp',
     walk4: 'assets/room-walk-4.webp',
+    'walk-pano': 'assets/walk-pano.webp',
     bakery: 'assets/room-bakery.webp',
     toys: 'assets/room-toys.webp',
     dimsum: 'assets/room-dimsum.webp',
@@ -164,6 +165,12 @@
     'dimsum-charisubao': 'assets/dimsum-charisubao.webp',
     'dimsum-eggtart': 'assets/dimsum-eggtart.webp',
     'dimsum-chive': 'assets/dimsum-chive.webp',
+    'dimsum-wonton': 'assets/dimsum-wonton.webp',
+    'dimsum-riceroll': 'assets/dimsum-riceroll.webp',
+    'dimsum-turnipcake': 'assets/dimsum-turnipcake.webp',
+    'dimsum-sesameball': 'assets/dimsum-sesameball.webp',
+    'dimsum-taropuff': 'assets/dimsum-taropuff.webp',
+    'dimsum-lotusrice': 'assets/dimsum-lotusrice.webp',
     'steamer-basket': 'assets/steamer-basket.webp',
     'steamer-lid': 'assets/steamer-lid.webp',
     'dimsum-plate': 'assets/dimsum-plate.webp',
@@ -481,11 +488,46 @@
       tone({ f: 520, f2: 760, type: 'sine', dur: .16, vol: .035, delay: .04 });
     },
     sprinkle(){ noise({ dur: .16, vol: .032, type: 'highpass', f: 4200, attack: .04 }); },
-    nom(){ // 냠냠
-      [0, .15, .3].forEach((d, i) => {
-        tone({ f: 235 - i * 24, f2: 130, type: 'triangle', dur: .11, vol: .15, delay: d, lp: 700 });
-        noise({ dur: .06, vol: .05, type: 'bandpass', f: 760, q: 1.3, delay: d });
-      });
+    /* 🍬 냠냠냠~ 밝고 귀여운 8번 한입 소리 (낮은 '쿵' 소리 없음 — 높고 동글동글한 볼주머니 냠냠) */
+    nomNotes: [659.25, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51, 1567.98],
+    chomp(i){
+      const notes = this.nomNotes;
+      const n = notes.length;
+      i = ((i | 0) % n + n) % n;
+      const f = notes[i];
+      // 냠— (동글동글 올라갔다 내려오는 볼주머니 소리) + 아주 작은 바삭한 사각사각
+      tone({ f: f * 1.16, f2: f * 0.93, type: 'sine', dur: .085, vol: .072, attack: .008 });
+      tone({ f: f * 1.9, type: 'sine', dur: .05, vol: .016, attack: .006 });
+      tone({ f: f * 1.33, f2: f * 1.09, type: 'sine', dur: .06, vol: .048, attack: .006, delay: .085 });
+      noise({ dur: .028, vol: .013, type: 'bandpass', f: 2100 + (i % 3) * 260, q: 1.4, delay: .005 });
+      if(i === n - 1){ // 마지막 한입 — 반짝 마무리
+        tone({ f: f * 1.5, type: 'sine', dur: .5, vol: .05, delay: .17, attack: .012 });
+        tone({ f: f * 2, type: 'sine', dur: .4, vol: .026, delay: .23, attack: .012 });
+        noise({ dur: .26, vol: .02, type: 'highpass', f: 3600, delay: .2, attack: .08 });
+      }
+    },
+    nom(){ this.chomp(0); },
+    nom8(interval){ // 8번 한입 소리를 한 번에 예약 (필요할 때)
+      const gap = interval || .4;
+      for(let i = 0; i < 8; i++){
+        const d = i * gap;
+        const f = this.nomNotes[i];
+        tone({ f: f * 1.16, f2: f * 0.93, type: 'sine', dur: .085, vol: .072, attack: .008, delay: d });
+        tone({ f: f * 1.9, type: 'sine', dur: .05, vol: .016, attack: .006, delay: d });
+        tone({ f: f * 1.33, f2: f * 1.09, type: 'sine', dur: .06, vol: .048, attack: .006, delay: d + .085 });
+        noise({ dur: .028, vol: .013, type: 'bandpass', f: 2100 + (i % 3) * 260, q: 1.4, delay: d + .005 });
+      }
+      tone({ f: 1567.98 * 1.5, type: 'sine', dur: .5, vol: .05, delay: 7 * gap + .17, attack: .012 });
+      tone({ f: 1567.98 * 2, type: 'sine', dur: .4, vol: .026, delay: 7 * gap + .23, attack: .012 });
+    },
+    cartRoll(){ // 딤섬 트럭이 데굴데굴— 부드러운 나무 수레 소리
+      noise({ dur: .62, vol: .045, type: 'bandpass', f: 240, f2: 330, q: .9, attack: .14 });
+      for(let i = 0; i < 5; i++) tone({ f: 246 + (i % 2) * 34, f2: 196, type: 'triangle', dur: .05, vol: .028, delay: i * .125, lp: 780 });
+    },
+    lidPop(){ // 찜통 뚜껑 '톡!' — 부드러운 대나무 소리
+      tone({ f: 560, f2: 780, type: 'sine', dur: .07, vol: .09, attack: .006 });
+      tone({ f: 320, f2: 240, type: 'triangle', dur: .06, vol: .06, lp: 900, delay: .01 });
+      noise({ dur: .04, vol: .03, type: 'bandpass', f: 1500, q: 1.5 });
     },
     soyDip(){
       tone({ f: 320, f2: 560, type: 'sine', dur: .12, vol: .09 });
@@ -752,7 +794,7 @@
       };
       buildLeaves('entry-leaves', 2027, 34);
       buildLeaves('hub-leaves', 1010, 18);
-      buildLeaves('walk-leaves', 5151, 24);
+      buildLeaves('walk-leaves', 5151, 30);
     },
     init(){
       try{
