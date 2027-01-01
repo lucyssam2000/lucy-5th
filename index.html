@@ -17,7 +17,7 @@
 @font-face{font-family:'Jua';src:url('assets/Jua-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 @font-face{font-family:'Pretendard';src:url('assets/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
 </style>
-<link rel="stylesheet" href="styles.css?v=2.0">
+<link rel="stylesheet" href="styles.css?v=2.1">
 </head>
 <body>
 <video id="snap-video" class="visually-hidden" playsinline muted></video>
@@ -169,10 +169,8 @@
       <div class="walk-progress" aria-hidden="true"><span id="walk-progress-fill"></span></div>
       <div class="walk-hud">
         <span class="walk-badge" id="walk-badge">🌳 그랜드 아미 플라자 · 센트럴파크</span>
-        <span class="walk-count" id="walk-count">🚶 걸음 0 · 한 바퀴 0%</span>
         <span class="walk-tip" id="walk-tip">👆 좌우로 밀어 둘러보기</span>
       </div>
-      <button class="chip wbtn tiffany-go" id="walk-to-tiffany" type="button">💎 티파니 들어가기</button>
       <div class="walk-bar">
         <button class="chip wbtn main" id="walk-step" type="button" aria-pressed="true">⏸️ 잠깐 멈추기</button>
         <button class="chip wbtn" id="walk-auto" type="button" aria-pressed="true">🚶‍♀️ 자동 산책</button>
@@ -257,7 +255,7 @@
           <button class="tab" type="button" role="tab" data-btab2="cupcake">🧁 매그놀리아 컵케이크</button>
         </div>
         <div class="stage-card" id="bakery-stage-card">
-          <canvas id="bakery-canvas" width="900" height="700" aria-label="따뜻한 나무 식탁 위 커다란 뉴욕 베이글과 매그놀리아 컵케이크 — 토핑을 고르고 직접 톡 눌러 올린 뒤 냠냠 먹는 무대"></canvas>
+          <canvas id="bakery-canvas" width="900" height="700" aria-label="따뜻한 나무 식탁 위 커다란 뉴욕 베이글과 매그놀리아 컵케이크 — 토핑을 고르고 손가락으로 쓱쓱 발라 올린 뒤 한 번에 한입씩 냠냠 먹는 무대"></canvas>
           <div class="stage-fx" id="bakery-fx" aria-hidden="true"></div>
         </div>
       </div>
@@ -268,7 +266,7 @@
             <button class="chip on" type="button" data-kind="plain"><span class="ci">🍥</span>플레인</button>
             <button class="chip" type="button" data-kind="everything"><span class="ci">🌾</span>어니씽</button>
           </div>
-          <p class="ctrl-hint" id="bagel-hint">토핑을 고르고, 베이글을 톡 눌러 발라요!</p>
+          <p class="ctrl-hint" id="bagel-hint">토핑을 고르고, 베이글 위에 톡·쓱 문질러 발라요!</p>
           <div class="chip-grid" id="bagel-tools">
             <button class="chip tool" type="button" data-ftop="cream"><span class="ci">🧀</span>크림치즈</button>
             <button class="chip tool" type="button" data-ftop="salmon"><span class="ci">🐟</span>훈제연어</button>
@@ -289,7 +287,7 @@
             <button class="chip" type="button" data-fcolor="lavender"><span class="ci">💜</span>라벤더</button>
             <button class="chip" type="button" data-fcolor="mint"><span class="ci">🌿</span>민트</button>
           </div>
-          <p class="ctrl-hint" id="cupcake-hint">토핑을 고르고, 컵케이크를 톡 눌러 올려요!</p>
+          <p class="ctrl-hint" id="cupcake-hint">토핑을 고르고, 컵케이크 위에 톡·쓱 짜고 올려요!</p>
           <div class="chip-grid" id="cupcake-tools">
             <button class="chip tool" type="button" data-ctop="frosting"><span class="ci">🍦</span>버터크림</button>
             <button class="chip tool" type="button" data-ctop="sprinkles"><span class="ci">🌈</span>스프링클</button>
@@ -331,7 +329,11 @@
             <button class="toy-btn" type="button" data-toy="drum"><img src="assets/toy-drum.webp" alt="북"><span>북</span></button>
           </div>
           <div class="toy-say" id="toy-say" aria-hidden="true"></div>
-          <div class="toys-spacer" aria-hidden="true"></div>
+          <div class="toy-stage" id="toy-stage" aria-label="무대 위 커다란 장난감 — 쓰담쓰담 누르고 문질러 보세요">
+            <canvas id="toy-canvas" width="600" height="420"></canvas>
+            <div class="toy-stage-fx" id="toy-stage-fx" aria-hidden="true"></div>
+            <div class="toy-stage-hint" id="toy-stage-hint">톡! 위에서 장난감을 골라 무대에 올려요</div>
+          </div>
           <div class="piano-wrap" id="piano-wrap">
             <div class="piano-hint" id="piano-note">🎹 바닥 피아노를 톡톡! 손가락으로 쓱— 미끄러져도 좋아요</div>
             <canvas id="piano-canvas" width="1000" height="560" aria-label="도부터 높은 도까지 여덟 개의 하얀 건반과 다섯 개의 검은 건반이 있는 거대한 바닥 피아노"></canvas>
@@ -361,7 +363,7 @@
     <div class="room-grid">
       <div class="stage-col">
         <div class="stage-card" id="dimsum-stage-card">
-          <canvas id="dimsum-canvas" width="900" height="700" aria-label="딤섬 트럭의 찜통 세 개를 골라 식탁으로 가져와 뚜껑을 열고, 한 찜통에 담긴 딤섬 2~3개를 접시에 담아 냠냠 먹는 무대"></canvas>
+          <canvas id="dimsum-canvas" width="900" height="700" aria-label="수채화 2단 딤섬 트럭의 찜통 세 개를 골라 식탁으로 가져와 뚜껑을 열고, 한 찜통에 담긴 딤섬 2~3개를 접시에 담아 간장을 콕 뿌리고 한 번에 하나씩 냠냠 먹는 무대"></canvas>
           <div class="stage-fx" id="dimsum-fx" aria-hidden="true"></div>
         </div>
       </div>
@@ -373,7 +375,7 @@
             <button id="dimsum-soy" class="chip soy-btn" type="button"><span class="ci">🥢</span>간장·생강채 콕!</button>
           </div>
           <div class="btn-row">
-            <button id="dimsum-yum" class="primary-btn" type="button">😋 냠냠 먹기</button>
+            <button id="dimsum-yum" class="primary-btn" type="button">😋 냠냠 먹기 <small class="yum-sub">한 번에 한입</small></button>
             <button id="dimsum-reset" class="ghost-btn" type="button">🧺 새 찜통</button>
           </div>
           <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
@@ -449,13 +451,13 @@
   </div>
 </section>
 
-<script src="js/core.js?v=2.0"></script>
-<script src="js/walk.js?v=2.0"></script>
-<script src="js/boutique.js?v=2.0"></script>
-<script src="js/bakery.js?v=2.0"></script>
-<script src="js/toys.js?v=2.0"></script>
-<script src="js/dimsum.js?v=2.0"></script>
-<script src="js/snap.js?v=2.0"></script>
-<script src="js/main.js?v=2.0"></script>
+<script src="js/core.js?v=2.1"></script>
+<script src="js/walk.js?v=2.1"></script>
+<script src="js/boutique.js?v=2.1"></script>
+<script src="js/bakery.js?v=2.1"></script>
+<script src="js/toys.js?v=2.1"></script>
+<script src="js/dimsum.js?v=2.1"></script>
+<script src="js/snap.js?v=2.1"></script>
+<script src="js/main.js?v=2.1"></script>
 </body>
 </html>

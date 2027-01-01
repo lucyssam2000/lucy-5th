@@ -1,14 +1,14 @@
 /* =========================================================
-   🥟 차이나타운 딤섬 레스토랑 — dimsum.js (v2.0)
-   🛒 딤섬 트럭(찜통 3개, 100가지 딤섬 도감) → 찜통을 식탁으로 → 뚜껑 '탁!'
-   → 한 찜통에 2~3개(한 트럭에 6~9개!) → 접시에 톡톡 → 간장·생강채 콕!
-   → 😋 냠냠냠~ 8번 한입 + 웃는 얼굴 😊😋 → 🧺 새 찜통
+   🥟 차이나타운 딤섬 레스토랑 — dimsum.js (v2.1)
+   🛒 수채화 2단 목제 딤섬 카트(찜통 3개, 100가지 딤섬 도감) → 찜통을 식탁으로 → 뚜껑 '탁!'
+   → 한 찜통에 2~3개(한 트럭에 6~9개!) → 접시에 톡톡 → 간장·생강채는 언제든 또 콕! 🥢
+   → 😋 냠냠 먹기 = 한 번에 딤섬 정확히 1개! + 부드러운 '냠!' 블립 + 💗💕
+   🧺 새 찜통 (웃는 얼굴 그림 없음)
    ========================================================= */
 (function(){
   'use strict';
   const LP = window.LP;
   const W = 900, H = 700;
-  const BITES = 8, BITE_MS = 400;
 
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -160,9 +160,9 @@
   ];
   const VARIETIES = V_RAW.map((r, i) => ({ id: i, n: r[0], b: r[1], t: r[2], g: r[3], key: BASES[r[1]] }));
 
-  /* ---------- 무대 배치 ---------- */
-  const CART_BASKETS = [ { x: 300, y: 166 }, { x: 450, y: 166 }, { x: 600, y: 166 } ];
-  const CART = { size: 150, wheelY: 338, wheelX: [272, 628] };
+  /* ---------- 무대 배치 (v2.1 — 수채화 2단 딤섬 카트가 접시 뒤로 포근히) ---------- */
+  const CART_ART = { w: 582, h: 582 * 599 / 654, cx: 450, cy: 326 }; // top ≈ 59, bottom ≈ 593 (접시가 앞을 살짝 가려요)
+  const CART_BASKETS = [ { x: 330, y: 176, size: 118 }, { x: 450, y: 170, size: 128 }, { x: 570, y: 168, size: 118 } ];
   const FG = { x: 450, y: 250, size: 236 };
   const PLATE = { x: 450, y: 545, w: 470, h: 380 };
   const SLOT_XY = [ [0, 0], [0, -72], [0, 72], [-88, 0], [88, 0], [-88, -72], [88, -72], [-88, 72], [88, 72] ];
@@ -170,14 +170,12 @@
   const PIECE_PLATE = { w: 92, h: 84 };
   const BASKET_OFF = [ [-50, 4], [50, 12], [0, 32] ];
   const SOY = { x: 805, y: 598 };
-  const FACE = { x: 146, y: 432, r: 46 };
-  const TWINKLES = [[228, 440], [312, 640], [600, 636], [676, 500], [672, 392], [248, 372]];
 
   const S = {
     round: [], active: -1, open: false, lidT: 0, basketIn: 0,
-    cartPos: 0, cartTarget: 0, wheel: 0, lastShift: null,
-    plate: [], soy: false, eaten: false,
-    eating: false, eatStart: 0, bites: 0, bitePulse: 0, removeAt: [], returnAt: 0
+    cartPos: 0, cartTarget: 0, lastShift: null,
+    plate: [], soy: 0, eaten: false,
+    eatFx: [], bitePulse: 0, returnAt: 0, soyPourAt: 0
   };
 
   let canvas, ctx, fx, active = false, raf = 0, lastTs = 0, inited = false;
@@ -185,7 +183,7 @@
   let hintEl, statusEl, yumBtn, soyBtn, resetBtn;
 
   function loadAll(){
-    const keys = Object.keys(BASES).map(k => BASES[k]).concat(['steamer-basket', 'steamer-lid', 'dimsum-plate', 'soy-dish']);
+    const keys = Object.keys(BASES).map(k => BASES[k]).concat(['steamer-basket', 'steamer-lid', 'dimsum-plate', 'soy-dish', 'dimsum-cart']);
     return Promise.all(keys.map(k => LP.loadImg(LP.ASSETS[k]).then(im => { IMG[k] = im; }).catch(() => {})));
   }
   function drawFit(c, key, cx, cy, maxW, maxH, rot, opt){
@@ -266,91 +264,43 @@
     c.restore();
   }
 
-  function drawWheel(c, x, y, r, ang){
-    c.save();
-    c.translate(x, y); c.rotate(ang);
-    c.fillStyle = '#3f230e'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#8a5326'; c.beginPath(); c.arc(0, 0, r * 0.8, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#f0c064'; c.lineWidth = 3.5; c.beginPath(); c.arc(0, 0, r * 0.8, 0, Math.PI * 2); c.stroke();
-    c.strokeStyle = '#e8b869'; c.lineWidth = 4.5; c.lineCap = 'round';
-    for(let i = 0; i < 4; i++){
-      const a = i * Math.PI / 4;
-      c.beginPath(); c.moveTo(Math.cos(a) * -r * 0.74, Math.sin(a) * -r * 0.74); c.lineTo(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74); c.stroke();
-    }
-    c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(0, 0, r * 0.2, 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
-  function drawLantern(c, x, y){
-    c.save();
-    c.strokeStyle = '#7d4a22'; c.lineWidth = 5; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(x, 252); c.lineTo(x, y + 20); c.stroke();
-    const g = c.createRadialGradient(x - 5, y - 5, 2, x, y, 20);
-    g.addColorStop(0, '#ff9a78'); g.addColorStop(.65, '#d8402c'); g.addColorStop(1, '#a62a1c');
-    c.fillStyle = g;
-    c.beginPath(); c.ellipse(x, y, 17, 20, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255,214,140,.7)'; c.lineWidth = 2;
-    c.beginPath(); c.ellipse(x, y, 8, 20, 0, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = '#e8b04a';
-    c.fillRect(x - 9, y - 23, 18, 5); c.fillRect(x - 8, y + 18, 16, 5);
-    c.strokeStyle = '#e8b04a'; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(x, y + 23); c.lineTo(x, y + 35); c.stroke();
-    c.restore();
-  }
+  /* ---------- 수채화 2단 딤섬 카트 (v2.1) ---------- */
   function drawCart(c, ts, dt){
     if(S.cartPos > 0.985) { S.lastShift = null; return; }
-    const shift = -S.cartPos * 800;
-    const prev = S.lastShift == null ? shift : S.lastShift;
-    S.wheel += (shift - prev) / 44;
+    const shift = -S.cartPos * 880;
     S.lastShift = shift;
     c.save();
-    c.translate(shift, Math.sin(ts / 360) * 1.6);
-    // 그림자
-    c.save(); c.fillStyle = 'rgba(30,8,5,.34)';
-    c.beginPath(); c.ellipse(450, 384, 268, 22, 0, 0, Math.PI * 2); c.fill(); c.restore();
-    // 기둥 랜턴
-    drawLantern(c, 208, 112); drawLantern(c, 692, 112);
-    // 몸통
-    const bg = c.createLinearGradient(0, 244, 0, 322);
-    bg.addColorStop(0, '#cf9150'); bg.addColorStop(.45, '#a86a34'); bg.addColorStop(1, '#7a471d');
-    c.fillStyle = bg; roundRect(c, 195, 244, 510, 78, 18); c.fill();
-    c.strokeStyle = 'rgba(70,36,12,.32)'; c.lineWidth = 2.5;
-    [268, 294].forEach(y => { c.beginPath(); c.moveTo(208, y); c.lineTo(692, y); c.stroke(); });
-    c.strokeStyle = '#f0c064'; c.lineWidth = 4; roundRect(c, 199, 248, 502, 70, 15); c.stroke();
-    c.fillStyle = 'rgba(255,228,166,.55)'; roundRect(c, 206, 244, 488, 9, 4.5); c.fill();
-    // 간판
-    c.fillStyle = '#fff3d8'; roundRect(c, 356, 262, 188, 42, 12); c.fill();
-    c.strokeStyle = '#b3761f'; c.lineWidth = 3; roundRect(c, 356, 262, 188, 42, 12); c.stroke();
-    c.fillStyle = '#6a3a16'; c.font = '700 26px Jua, "Apple SD Gothic Neo", sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('딤섬 트럭', 450, 285);
-    // 바퀴
-    drawWheel(c, CART.wheelX[0], CART.wheelY, 42, S.wheel);
-    drawWheel(c, CART.wheelX[1], CART.wheelY, 42, S.wheel);
-    // 찜통 3개
+    c.translate(shift, Math.sin(ts / 540) * 1.8);
+    // 카트 아래 포근한 그림자
+    c.save(); c.fillStyle = 'rgba(30,8,5,.28)';
+    c.beginPath(); c.ellipse(450, 560, 252, 28, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    // 수채화 2단 목제 딤섬 카트 그림 (랜턴·바퀴·아래 칸 찜통까지 그림에 포함)
+    drawFit(c, 'dimsum-cart', CART_ART.cx, CART_ART.cy, CART_ART.w, CART_ART.h, 0);
+    // 윗 칸 카운터에 놓인 찜통 3개 (톡 골라 식탁으로!)
     for(let i = 0; i < 3; i++){
       const b = S.round[i];
       const pos = CART_BASKETS[i];
-      if(b && remaining(b) > 0 && S.active !== i) drawCoveredBasket(c, pos.x, pos.y, CART.size, ts, i);
-      else drawEmptySpot(c, pos.x, pos.y);
+      if(b && remaining(b) > 0 && S.active !== i) drawCoveredBasket(c, pos.x, pos.y, pos.size, ts, i);
+      else drawEmptySpot(c, pos.x, pos.y, pos.size);
     }
     c.restore();
   }
-  function drawEmptySpot(c, x, y){
+  function drawEmptySpot(c, x, y, size){
     c.save();
-    c.fillStyle = 'rgba(60,26,10,.28)';
-    c.beginPath(); c.ellipse(x, y + 56, 52, 13, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(70,32,12,.24)';
+    c.beginPath(); c.ellipse(x, y + (size || 120) * 0.4, (size || 120) * 0.36, (size || 120) * 0.09, 0, 0, Math.PI * 2); c.fill();
     c.restore();
   }
   function drawCoveredBasket(c, x, y, size, ts, i){
     c.save();
     c.fillStyle = 'rgba(40,14,8,.30)';
-    c.beginPath(); c.ellipse(x, y + size * 0.5, size * 0.42, size * 0.11, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(x, y + size * 0.48, size * 0.42, size * 0.11, 0, 0, Math.PI * 2); c.fill();
     c.restore();
     drawFit(c, 'steamer-basket', x, y + size * 0.06, size, size * 0.9, 0);
     drawFit(c, 'steamer-lid', x, y - size * 0.02, size, size, 0);
     // 뚜껑 사이로 모락모락
     if(Math.random() < 3 * (1 / 60)){
-      puffs.push({ x: x + LP.rand(-40, 40), y: y - size * 0.36, r: LP.rand(12, 20), life: 1, vy: LP.rand(24, 40), swing: LP.rand(0, 6.28) });
+      puffs.push({ x: x + LP.rand(-34, 34), y: y - size * 0.36, r: LP.rand(10, 17), life: 1, vy: LP.rand(24, 40), swing: LP.rand(0, 6.28) });
     }
   }
 
@@ -396,18 +346,27 @@
     if(alpha == null || alpha >= 0.5) drawGarnish(c, v.g, x, y, s.h * scale, v.id + 3);
   }
 
-  /* ---------- 접시 (절대 그대로!) ---------- */
-  function drawSoyOn(c, x, y){
+  /* ---------- 접시 (절대 그대로! 접시는 100% 그대로, 딤섬만 냠냠) ---------- */
+  function drawSoyOn(c, x, y, n){
+    n = Math.max(1, n || 1);
     c.save();
-    c.fillStyle = 'rgba(92,48,16,.55)';
-    c.beginPath(); c.ellipse(x - 8, y - 4, 22, 12, -0.2, 0, Math.PI * 2); c.fill();
+    // 간장을 콕! 누를 때마다 점점 진하고 풍성하게 촉촉-
+    const layers = Math.min(n, 5);
+    for(let k = 0; k < layers; k++){
+      const ox = x - 8 + ((k % 3) - 1) * 15;
+      const oy = y - 4 + (k % 2 ? 5 : -4) + (k >= 3 ? 7 : 0);
+      c.fillStyle = 'rgba(84, 42, 14, ' + (0.5 + 0.09 * Math.min(k, 3)).toFixed(2) + ')';
+      c.beginPath(); c.ellipse(ox, oy, 22, 12, -0.2 + (k - 1) * 0.22, 0, Math.PI * 2); c.fill();
+    }
     c.strokeStyle = '#f3d48a'; c.lineWidth = 3.5; c.lineCap = 'round';
-    [[-26, -14], [-18, -22], [-30, -2]].forEach((g, k) => {
+    const ging = [[-26, -14], [-18, -22], [-30, -2]];
+    for(let k = 0; k < Math.min(3, 1 + (n > 1 ? 1 : 0) + (n > 2 ? 1 : 0)); k++){
+      const g = ging[k];
       c.beginPath();
       c.moveTo(x + g[0] + k * 4, y + g[1]);
       c.lineTo(x + g[0] + 12 + k * 2, y + g[1] - 6);
       c.stroke();
-    });
+    }
     c.restore();
   }
   function drawPlate(c, ts){
@@ -416,12 +375,6 @@
     drawFit(c, 'dimsum-plate', PLATE.x, PLATE.y + 8, PLATE.w, PLATE.h, 0);
     S.plate.forEach(e => {
       const tp = slotXY(e.slot);
-      if(e.eatenAt){
-        const q = (ts - e.eatenAt) / 200;
-        if(q >= 1) return;
-        drawPiece(c, e.v, tp.x, tp.y - 6 * q, 1 - 0.5 * q, 1 - q, 0, PIECE_PLATE);
-        return;
-      }
       const p = LP.clamp((ts - e.t0) / 380, 0, 1);
       if(p < 1){
         const e2 = easeOut(p);
@@ -431,11 +384,18 @@
         drawPiece(c, e.v, x, y, 0.8 + 0.2 * p, 1, -0.3 + 0.3 * p, PIECE_PLATE);
       } else {
         if(!e.landed){ e.landed = true; LP.sfx.plop(); fxSparks(tp.x, tp.y, 5, ['🥟', '✨', '🥢']); }
-        const bob = S.eating ? 0 : Math.sin(ts / 640 + e.slot * 1.3) * 2;
+        const bob = Math.sin(ts / 640 + e.slot * 1.3) * 2;
         const jig = S.bitePulse > 0.02 ? Math.sin(ts / 38 + e.slot) * 3 * S.bitePulse : 0;
         drawPiece(c, e.v, tp.x + jig, tp.y + bob, 1, 1, 0, PIECE_PLATE);
-        if(S.soy) drawSoyOn(c, tp.x + jig, tp.y + bob);
+        if(S.soy > 0) drawSoyOn(c, tp.x + jig, tp.y + bob, S.soy);
       }
+    });
+    // 방금 냠! 한 딤섬 — 살포시 작아지며 사라지고 💗 하트가 톡톡
+    S.eatFx.forEach(e => {
+      const q = LP.clamp((ts - e.t0) / 300, 0, 1);
+      if(q >= 1) return;
+      const tp = slotXY(e.slot);
+      drawPiece(c, e.v, tp.x + (e.dx || 0) * q, tp.y - 30 * q, 1 - 0.4 * q, 1 - q, 0.25 * q, PIECE_PLATE);
     });
   }
 
@@ -508,62 +468,37 @@
     pops = pops.filter(p => p.life > 0);
   }
   function drawSoy(c, ts){
-    const hot = ts < soyFlashUntil ? 1.1 : 1;
+    const hot = ts < soyFlashUntil ? 1.08 : 1;
     const rot = Math.sin(ts / 1400) * 0.04;
     drawFit(c, 'soy-dish', SOY.x, SOY.y, 172 * hot, 146 * hot, rot);
-    if(S.soy){
-      c.save();
-      c.fillStyle = '#7fc9a0'; c.beginPath(); c.arc(858, 528, 17, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(851, 528); c.lineTo(856, 534); c.lineTo(866, 521); c.stroke();
-      c.restore();
+    // v2.1 — 간장 접시는 잠금 ✓ 없음! 언제든 다시 콕! 콕! 뿌릴 수 있어요
+    if(S.soyPourAt){
+      const q = (performance.now() - S.soyPourAt) / 420;
+      if(q >= 1) S.soyPourAt = 0;
+      else {
+        const tx = PLATE.x, ty = PLATE.y - 30;
+        for(let i = 0; i < 4; i++){
+          const qq = LP.clamp(q * 1.3 - i * 0.07, 0, 1);
+          if(qq <= 0) continue;
+          const e = qq * qq * (3 - 2 * qq);
+          const mx = (SOY.x + tx) / 2, my = Math.min(SOY.y, ty) - 160;
+          const px = (1 - e) * (1 - e) * SOY.x + 2 * (1 - e) * e * mx + e * e * tx + (i - 1.5) * 20;
+          const py = (1 - e) * (1 - e) * SOY.y + 2 * (1 - e) * e * my + e * e * ty;
+          c.save(); c.globalAlpha = 0.82 * (1 - qq * 0.35); c.fillStyle = '#5a2c10';
+          c.beginPath(); c.ellipse(px, py, 10 - i, 13 - i * 1.2, 0.45, 0, Math.PI * 2); c.fill(); c.restore();
+        }
+      }
     }
   }
 
-  /* ---------- 냠냠 웃는 얼굴 😊😋 + 반짝이 ---------- */
-  function drawYumFace(c, ts){
-    const x = FACE.x, y = FACE.y + Math.sin(ts / 300) * 3, r = FACE.r;
-    const mood = S.bites < 4 ? 'happy' : 'yum';
-    const sc = 1 + S.bitePulse * 0.14;
+  /* ---------- 반짝이 (접시에 냠냠 하트가 톡톡 퍼질 때) ---------- */
+  function drawHeartTwinkles(c, ts, pts){
     c.save();
-    c.translate(x, y); c.scale(sc, sc);
-    const g = c.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
-    g.addColorStop(0, '#fffaf0'); g.addColorStop(.8, '#ffe9c2'); g.addColorStop(1, '#ffd79a');
-    c.fillStyle = g;
-    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#e0a051'; c.lineWidth = 4; c.stroke();
-    c.fillStyle = 'rgba(255,150,140,.55)';
-    c.beginPath(); c.ellipse(-r * 0.52, r * 0.16, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(r * 0.52, r * 0.16, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#5a3318'; c.fillStyle = '#5a3318'; c.lineCap = 'round'; c.lineJoin = 'round';
-    if(mood === 'happy'){
-      c.beginPath(); c.arc(-r * 0.33, -r * 0.08, r * 0.115, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(r * 0.33, -r * 0.08, r * 0.115, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.9)';
-      c.beginPath(); c.arc(-r * 0.30, -r * 0.12, r * 0.04, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(r * 0.36, -r * 0.12, r * 0.04, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#5a3318'; c.lineWidth = r * 0.085;
-      c.beginPath(); c.moveTo(-r * 0.24, r * 0.2); c.quadraticCurveTo(0, r * 0.46, r * 0.24, r * 0.2); c.stroke();
-    } else {
-      c.lineWidth = r * 0.1;
-      c.beginPath(); c.moveTo(-r * 0.46, -r * 0.04); c.quadraticCurveTo(-r * 0.32, -r * 0.24, -r * 0.18, -r * 0.04); c.stroke();
-      c.beginPath(); c.moveTo(r * 0.18, -r * 0.04); c.quadraticCurveTo(r * 0.32, -r * 0.24, r * 0.46, -r * 0.04); c.stroke();
-      c.fillStyle = '#8f3a28';
-      c.beginPath();
-      c.moveTo(-r * 0.3, r * 0.14); c.quadraticCurveTo(0, r * 0.16, r * 0.3, r * 0.14);
-      c.quadraticCurveTo(r * 0.28, r * 0.62, 0, r * 0.64);
-      c.quadraticCurveTo(-r * 0.28, r * 0.62, -r * 0.3, r * 0.14);
-      c.closePath(); c.fill();
-      c.fillStyle = '#ff8f8f';
-      c.beginPath(); c.ellipse(0, r * 0.48, r * 0.2, r * 0.14, 0, 0, Math.PI * 2); c.fill();
-    }
-    c.restore();
-    // 반짝이
-    c.save();
-    TWINKLES.forEach((p, i) => {
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(ts / 520 + i * 1.4));
-      c.globalAlpha = tw * 0.9;
-      c.fillStyle = i % 2 ? '#fff3c2' : '#bff2ed';
-      twinkle(c, p[0], p[1], 12 + (i % 3) * 5);
+    pts.forEach((p, i) => {
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(ts / 460 + i * 1.4));
+      c.globalAlpha = tw * 0.85;
+      c.fillStyle = i % 2 ? '#ffc7da' : '#ffe3ee';
+      twinkle(c, p[0], p[1], 11 + (i % 3) * 5);
     });
     c.restore();
   }
@@ -580,20 +515,25 @@
     for(let i = arr.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
     return arr.slice(0, 3).map(v => ({ v: v, taken: [false, false, false], count: 2 + (Math.random() < 0.62 ? 1 : 0) }));
   }
+  const EAT_TWINKLES = [[228, 440], [312, 640], [600, 636], [676, 500], [672, 392], [248, 372]];
+
   function updateStatus(){
-    if(statusEl) statusEl.textContent = '🥟 접시에 담은 딤섬: ' + S.plate.length + '개' + (S.soy ? ' · 간장 콕! 🥢' : '');
+    if(!statusEl) return;
+    const n = S.plate.length;
+    if(n > 0) statusEl.textContent = '🥟 접시에 담은 딤섬: ' + n + '개' + (S.soy > 0 ? ' · 간장 콕! 🥢' : '');
+    else if(S.eaten) statusEl.textContent = '😋 냠냠! 접시가 반짝반짝! 다 먹었어요 ✨';
+    else statusEl.textContent = '🥟 접시에 담은 딤섬: 0개';
   }
   function updateHint(){
     if(!hintEl) return;
-    if(S.eating) hintEl.textContent = '냠냠냠~ 냠냠 먹는 중! 😋';
-    else if(S.active < 0){
+    if(S.active < 0){
       const leftBaskets = S.round.filter(b => remaining(b) > 0).length;
       hintEl.textContent = '🛒 딤섬 트럭! 남은 찜통 ' + leftBaskets + '개 중 하나를 톡!';
     }
     else if(!S.open) hintEl.textContent = '🎋 찜통 뚜껑을 톡! 눌러서 열어 봐요';
-    else if(remaining(S.round[S.active]) === 0) hintEl.textContent = S.plate.length ? '🥢 간장 콕! 이제 😋 냠냠 먹어 볼까요?' : '🧺 이 찜통은 비었어요. 트럭이 다시 와요!';
-    else if(S.plate.length > 0 && S.soy) hintEl.textContent = '🥢 간장 콕! 딤섬을 더 담거나 😋 냠냠!';
-    else if(S.plate.length > 0) hintEl.textContent = '🥢 간장·생강채 콕! → 😋 냠냠 먹어 볼까요?';
+    else if(remaining(S.round[S.active]) === 0) hintEl.textContent = S.plate.length ? '🥢 간장 콕! 이제 😋 냠냠 한입 먹어 볼까요?' : '🧺 이 찜통은 비었어요. 트럭이 다시 와요!';
+    else if(S.plate.length > 0 && S.soy > 0) hintEl.textContent = '🥢 간장 또 콕! → 😋 냠냠은 한 번에 한입!';
+    else if(S.plate.length > 0) hintEl.textContent = '🥢 간장·생강채 콕! → 😋 냠냠 한입 먹어 볼까요?';
     else hintEl.textContent = '딤섬을 톡 눌러 접시에 담아요 🥟';
   }
   function updateYumBtn(){
@@ -603,7 +543,7 @@
 
   /* ---------- 동작 ---------- */
   function chooseBasket(i){
-    if(S.eating || S.active >= 0) return false;
+    if(S.active >= 0) return false;
     const b = S.round[i];
     if(!b || remaining(b) === 0){ LP.sfx.tick(); return false; }
     S.active = i; S.open = false; S.lidT = 0; S.basketIn = 0; S.cartTarget = 1;
@@ -628,14 +568,14 @@
     return true;
   }
   function takePiece(i){
-    if(S.active < 0 || !S.open || S.eating) return false;
+    if(S.active < 0 || !S.open) return false;
     const b = S.round[S.active];
     if(!b || b.taken[i]) return false;
     if(S.plate.length >= 9){ LP.toast('접시가 가득 찼어요! 😋 냠냠 먹거나 🧺 새 찜통을 눌러요', 1900); LP.sfx.tick(); return false; }
     b.taken[i] = true;
-    if(S.eaten) S.eaten = false;
+    if(S.eaten){ S.eaten = false; S.soy = 0; }
     const src = piecePosInBasket(i);
-    S.plate.push({ v: b.v, slot: S.plate.length, fx: src.x, fy: src.y, t0: performance.now(), landed: false, eatenAt: 0 });
+    S.plate.push({ v: b.v, slot: S.plate.length, fx: src.x, fy: src.y, t0: performance.now(), landed: false });
     LP.sfx.plop();
     LP.toast('🥟 ' + b.v.n + ' 접시에 쏙!', 1200);
     updateStatus(); updateHint();
@@ -645,47 +585,47 @@
     }
     return true;
   }
+  /* 간장·생강채 콕! — 잠금 없음! 접시에 딤섬이 있으면 언제든 몇 번이든 또 콕! */
   function dipSoy(){
-    if(S.eating) return;
     if(S.plate.length === 0){ LP.toast('먼저 딤섬을 접시에 담아 주세요 🥟'); LP.sfx.tick(); return; }
-    if(S.soy){ LP.sfx.tick(); LP.toast('벌써 간장 콕! 했어요 🥢'); return; }
-    S.soy = true;
-    soyFlashUntil = performance.now() + 500;
+    S.soy = Math.min(9, (S.soy || 0) + 1);
+    soyFlashUntil = performance.now() + 520;
+    S.soyPourAt = performance.now();
     LP.sfx.soyDip();
     fxSparks(SOY.x, SOY.y, 7, ['🥢', '✨', '🫙']);
-    LP.toast('🥢 간장·생강채 콕! 이제 냠냠 먹어 볼까요?', 1800);
+    LP.toast(S.soy > 1 ? '🥢 간장·생강채 또 콕! 촉촉 — 또 콕! 눌러도 돼요 🥢' : '🥢 간장·생강채 콕! 이제 😋 냠냠 먹어 볼까요?', 1600);
     updateStatus(); updateHint();
   }
-  function removeOneOnPlate(ts){
-    const e = S.plate.find(p => !p.landed || !p.eatenAt);
-    if(!e) return;
-    if(!e.landed){ e.landed = true; }
-    e.eatenAt = ts;
-    const tp = slotXY(e.slot);
-    fxSparks(tp.x, tp.y, 4, ['😋', '✨', '🥟']);
-  }
+  /* 😋 냠냠 먹기 — 한 번 누를 때 딤섬 정확히 1개씩! */
   function yum(){
-    if(S.eating) return;
     if(S.plate.length === 0){
       if(S.eaten) LP.toast('냠냠! 이미 다 먹었어요 😋 🧺 찜통을 골라 또 담아요');
       else LP.toast('먼저 딤섬을 접시에 담아 주세요 🥟');
       LP.sfx.tick();
       return;
     }
-    const n = S.plate.length;
-    S.eating = true; S.eatStart = performance.now(); S.bites = 0; S.bitePulse = 0; S.eaten = false;
-    S.removeAt = [];
-    for(let i = 0; i < n; i++) S.removeAt.push(Math.min(BITES, Math.max(1, Math.round((i + 1) * BITES / n))));
-    S.removeAt.sort((a, b) => a - b);
-    LP.host.cheer('dimsum', '냠냠냠~ 딤섬 최고야 😋');
-    LP.toast('😋 냠냠냠~ 김 모락모락 딤섬을 한입!', 1700);
-    updateHint();
+    const e = S.plate.pop();
+    const tp = slotXY(e.slot);
+    const now = performance.now();
+    S.eatFx.push({ v: e.v, slot: e.slot, t0: now, dx: LP.rand(-10, 10) });
+    S.bitePulse = 1;
+    LP.sfx.chomp(S.eatFx.length); // 가볍고 부드러운 '냠!' 블립
+    fxSparks(tp.x, tp.y, 6, ['💗', '💕', '✨', '💖']);
+    pops.push({ x: tp.x, y: tp.y - 30, text: '냠!', life: 1 });
+    if(S.plate.length === 0){
+      S.eaten = true; S.soy = 0;
+      LP.host.cheer('dimsum', '냠냠! 딤섬 다 먹었어요 😋');
+      LP.toast('😋 냠냠! 딤섬을 다 먹었어요 ✨ 접시가 반짝반짝', 1900);
+    } else {
+      LP.toast('😋 냠! 한 개 냠냠 (' + S.plate.length + '개 남았어요)', 1100);
+    }
+    updateStatus(); updateHint();
   }
   function reset(){
     S.round = pickRound();
     S.active = -1; S.open = false; S.lidT = 0; S.basketIn = 0;
-    S.plate = []; S.soy = false; S.eaten = false; S.eating = false; S.bites = 0;
-    S.removeAt = []; S.returnAt = 0; S.cartTarget = 0; S.cartPos = 1; S.lastShift = null;
+    S.plate = []; S.soy = 0; S.eaten = false;
+    S.eatFx = []; S.returnAt = 0; S.soyPourAt = 0; S.cartTarget = 0; S.cartPos = 1; S.lastShift = null;
     puffs = []; pops = [];
     LP.sfx.cartRoll();
     LP.toast('🛒 새 딤섬 트럭이 데굴데굴~ 100가지 중 오늘의 3찜통!', 1700);
@@ -696,34 +636,10 @@
     LP.toast('🛒 새 딤섬 트럭 도착! 100가지 중 오늘의 3찜통!', 1700);
   }
 
-  /* ---------- 한입 8번 진행 ---------- */
-  function advanceEat(ts){
-    if(!S.eating) return;
-    const el = ts - S.eatStart;
-    const target = Math.min(BITES, Math.floor(el / BITE_MS) + 1);
-    while(S.bites < target){
-      S.bites++;
-      S.bitePulse = 1;
-      LP.sfx.chomp(S.bites - 1);
-      while(S.removeAt.length && S.removeAt[0] <= S.bites){
-        S.removeAt.shift();
-        removeOneOnPlate(ts);
-      }
-      fxSparks(S.bites % 2 ? 300 : 600, 520, 3, ['😋', '✨', '🥟']);
-    }
-    if(el >= BITES * BITE_MS + 280){
-      S.eating = false; S.eaten = true; S.bites = BITES; S.plate = [];
-      LP.host.cheer('dimsum', '냠냠냠~ 딤섬 다 먹었어요 😋');
-      LP.toast('😋 냠냠냠~ 접시가 반짝반짝! 다 먹었어요 ✨', 1900);
-      updateStatus(); updateHint();
-    }
-  }
-
   /* ---------- tap 처리 ---------- */
   function tapAt(x, y){
-    if(S.eating) return false;
-    if(dist(x, y, SOY.x, SOY.y) <= 90){ dipSoy(); return true; }
-    // 접시 톡 → 냠냠
+    if(dist(x, y, SOY.x, SOY.y) <= 98){ dipSoy(); return true; }
+    // 접시 톡 → 냠냠 한입
     if(Math.pow((x - PLATE.x) / 212, 2) + Math.pow((y - (PLATE.y + 20)) / 142, 2) <= 1){
       if(S.plate.length) yum();
       return true;
@@ -731,7 +647,7 @@
     if(S.active < 0){
       for(let i = 0; i < 3; i++){
         const pos = CART_BASKETS[i];
-        if(dist(x, y, pos.x, pos.y + 14) <= 96){ chooseBasket(i); return true; }
+        if(dist(x, y, pos.x, pos.y + 10) <= 58){ chooseBasket(i); return true; }
       }
       return false;
     }
@@ -767,6 +683,7 @@
     if(S.cartTarget === 0 && Math.abs(S.cartPos) < 0.004) S.cartPos = 0;
     if(S.active >= 0 && S.basketIn < 1) S.basketIn = Math.min(1, S.basketIn + dt / 300);
     S.bitePulse = Math.max(0, S.bitePulse - dt / 240);
+    if(S.eatFx.length) S.eatFx = S.eatFx.filter(e => ts - e.t0 < 330);
     // 빈 찜통 → 잠시 뒤 트럭 복귀
     if(S.active >= 0 && S.open && remaining(S.round[S.active]) === 0 && !S.returnAt) S.returnAt = ts + 650;
     if(S.returnAt && ts >= S.returnAt){
@@ -777,18 +694,17 @@
       else LP.sfx.cartRoll();
       updateHint();
     }
-    advanceEat(ts);
     if(ctx){
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
       drawTable(ctx);
-      drawPlate(ctx, ts);
       drawCart(ctx, ts, dt);
+      drawPlate(ctx, ts);
       drawForegroundBasket(ctx, ts, dt);
       drawPuffs(ctx, dt);
       drawSoy(ctx, ts);
       drawPops(ctx, dt);
-      if(S.eating || S.eaten) drawYumFace(ctx, ts);
+      if(S.eaten || S.plate.length) drawHeartTwinkles(ctx, ts, EAT_TWINKLES);
       const text = S.active >= 0 ? ('🥟 ' + S.round[S.active].v.n + ' · ' + remaining(S.round[S.active]) + '개') : '🛒 100가지 딤섬 트럭';
       pill(ctx, text, 8);
     }
@@ -833,7 +749,7 @@
     },
     state: S,
     debug: { chooseBasket, openBasket, takePiece, dipSoy, yum, reset, tapAt, remaining, pickRound,
-      VARIETIES, BASES, TINTS, CART_BASKETS, FG, PLATE, SOY, SLOT_XY, PIECE_PLATE, PIECE_BASKET, BITES, BITE_MS }
+      VARIETIES, BASES, TINTS, CART_BASKETS, CART_ART, FG, PLATE, SOY, SLOT_XY, PIECE_PLATE, PIECE_BASKET }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

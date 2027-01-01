@@ -1,11 +1,12 @@
 /* =========================================================
-   🍂 5번가 가을 산책 — walk.js (v2.0)
+   🍂 5번가 가을 산책 — walk.js (v2.1)
    끊김 없이 스르륵 흐르는 무한 반복 5번가 가을 파노라마!
    센트럴파크(그랜드 아미 플라자) → 플라자 호텔·유리 큐브 애플스토어 → 루이비통 → 티파니
    · 🚶 쭉 걸어가기 / ⏸️ 잠깐 멈추기 (연속 미끄러짐)
    · 🚶‍♀️ 자동 산책 (걸으면서 좌우로 살랑 둘러보기)
    · 손가락으로 좌우로 밀어 둘러보기 (Street View 느낌)
-   · 💎 티파니 들어가기 버튼은 언제나 오른쪽 아래에!
+   · v2.1: 걸음·한 바퀴 퍼센트 알약 삭제 · 티파니 버튼 삭제 · 65초 포근한 산책
+   · v2.1 소리: 아주 부드러운 가을 바람뿐! (발걸음·낙엽 바스락·차임 0)
    ========================================================= */
 (function(){
   'use strict';
@@ -13,7 +14,7 @@
   // walk-pano.webp: 4장면이 서로 부드럽게 겹쳐 이어지는 한 바퀴(주기) 2608×1344
   const PANO = { P: 2608, H: 1344, W: 756, B: 104 }; // 한 패널 폭 756, 겹침 104 → 걸음 폭 652
   const STRIDE = PANO.W - PANO.B;
-  const LOOP_SEC = 36; // 한 바퀴 도는 데 36초 (장면당 약 9초)
+  const LOOP_SEC = 65; // v2.1 — 한 바퀴 65초, 천천히 포근하게 거니는 산책 속도
   const SPOTS = [
     { badge: '🌳 그랜드 아미 플라자 · 센트럴파크', cheer: '노란 은행잎이 정말 예뻐! 🍂' },
     { badge: '🏨 플라자 호텔 & 🧊 유리 큐브 애플스토어', cheer: '플라자 호텔 지붕이 초록빛이야! ✨' },
@@ -27,9 +28,9 @@
     look: 0,           // 좌우로 둘러본 위치 (px, 손가락 드래그)
     walking: true,     // 쭉 걸어가기
     autoOn: true,      // 자동 산책(살랑 둘러보기)
-    sway: 1, drag: null, stepAcc: 0, steps: 0, spot: -1, spotShown: false
+    sway: 1, drag: null, spot: -1, spotShown: false
   };
-  let stage, track, badge, countEl, fillEl, stepBtn, autoBtn, goTif, tip, active = false, inited = false, raf = 0, lastTs = 0;
+  let stage, track, badge, fillEl, stepBtn, autoBtn, tip, active = false, inited = false, raf = 0, lastTs = 0;
   let stripW = 0, viewW = 0, viewH = 0;
 
   const mod = (v, m) => ((v % m) + m) % m;
@@ -74,7 +75,7 @@
       badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
     }
     if(changed && S.spotShown){
-      LP.sfx.sparkle();
+      // ※ 소리 없음 — 말풍선도 100% 무음, 바람 소리만 들려요
       if(Math.random() < 0.55){
         const lines = LP.host && LP.host.lines && LP.host.lines.walk;
         LP.host.say('walk', SPOTS[i].cheer || (lines && LP.pick(lines.cheer)) || '와, 경치가 정말 좋아! ✨', { ms: 2300 });
@@ -88,15 +89,9 @@
     lastTs = ts;
     if(!stripW) measure();
     const sw = stripW || 1638;
-    // 1) 부드러운 앞으로 미끄러짐 (무한 반복)
+    // 1) 부드러운 앞으로 미끄러짐 (무한 반복) — 발걸음·낙엽 소리 없이 사뿐히!
     if(S.walking && !S.drag){
       S.off = mod(S.off + (sw / LOOP_SEC) * dt / 1000, sw);
-      S.stepAcc += (sw / LOOP_SEC) * dt / 1000;
-      if(S.stepAcc >= 92){
-        S.stepAcc = 0; S.steps++;
-        LP.sfx.footstep();
-        if(Math.random() < 0.25) LP.sfx.leafRustle();
-      }
     }
     // 2) 자동 산책 — 걸으면서 좌우로 살랑살랑 둘러보기
     const targetSway = (S.autoOn && !S.drag) ? 1 : 0;
@@ -112,7 +107,6 @@
     // 5) 지금 보이는 거리 이름
     const centerFrac = mod(f + (viewW / 2) / sw, 1);
     setSpot(nearestSpot(centerFrac));
-    if(countEl) countEl.textContent = '🚶 걸음 ' + S.steps + ' · 한 바퀴 ' + Math.round(S.off / sw * 100) + '%';
     if(fillEl) fillEl.style.width = (S.off / sw * 100).toFixed(1) + '%';
     raf = requestAnimationFrame(frame);
   }
@@ -120,7 +114,7 @@
   function startAuto(){ S.autoOn = true; S.walking = true; syncButtons(); LP.sfx.tick(); }
   function stopAuto(){ S.autoOn = false; S.walking = false; syncButtons(); }
   function setWalking(on){ S.walking = !!on; syncButtons(); }
-  function reset(){ S.off = 0; S.look = 0; S.steps = 0; S.stepAcc = 0; S.spot = -1; }
+  function reset(){ S.off = 0; S.look = 0; S.spot = -1; }
   function setOffset(frac){
     if(!stripW) measure();
     const sw = stripW || 1638;
@@ -142,11 +136,9 @@
     stage = LP.$('walk-stage');
     track = LP.$('walk-track');
     badge = LP.$('walk-badge');
-    countEl = LP.$('walk-count');
     fillEl = LP.$('walk-progress-fill');
     stepBtn = LP.$('walk-step');
     autoBtn = LP.$('walk-auto');
-    goTif = LP.$('walk-to-tiffany');
     tip = LP.$('walk-tip');
 
     LP.tap(stepBtn, () => { S.walking = !S.walking; LP.sfx.tick(); syncButtons(); hideTip(); });
@@ -155,7 +147,6 @@
       if(S.autoOn) S.walking = true;
       LP.sfx.tick(); syncButtons(); hideTip();
     });
-    LP.tap(goTif, () => { LP.sfx.swoosh(); LP.sfx.popSoft(); LP.go('boutique'); });
 
     // 손가락으로 좌우로 밀어 둘러보기
     if(stage){

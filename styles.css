@@ -465,11 +465,10 @@ body.on-snap #watermark{display:none;}
 .walk-badge.pop{animation:badgePulse .55s cubic-bezier(.3,1.5,.5,1);}
 @keyframes badgePulse{0%{transform:scale(.84);}55%{transform:scale(1.1);}100%{transform:scale(1);}}
 .walk-count{
-  display:inline-block;font-family:var(--jua);font-size:11px;color:#fff2d8;white-space:nowrap;
-  background:rgba(40,25,12,.78);border:1.5px solid rgba(255,214,150,.45);padding:3px 10px 2px;border-radius:999px;
+  display:none;
 }
-.walk-progress{position:absolute;left:0;right:0;top:0;height:6px;z-index:9;border-radius:0;background:rgba(40,25,12,.5);overflow:hidden;box-shadow:none;pointer-events:none;}
-.walk-progress span{display:block;height:100%;width:0%;border-radius:0;background:linear-gradient(90deg,#ffd36b,#e8852f 55%,#81d8d0);transition:width .2s linear;}
+.walk-progress{position:absolute;left:0;right:0;top:0;height:4px;z-index:9;border-radius:0;background:rgba(40,25,12,.3);overflow:hidden;box-shadow:none;pointer-events:none;opacity:.55;}
+.walk-progress span{display:block;height:100%;width:0%;border-radius:0;background:linear-gradient(90deg,rgba(255,211,107,.8),rgba(232,133,47,.75) 55%,rgba(129,216,208,.8));transition:width .2s linear;}
 .walk-tip{display:inline-block;z-index:9;pointer-events:none;margin-top:1px;
   font-family:var(--jua);font-size:11px;line-height:1.15;color:#fff2d8;white-space:nowrap;
   background:rgba(40,25,12,.7);border:1.4px solid rgba(255,214,150,.42);padding:4px 12px 3px;border-radius:999px;
@@ -480,19 +479,7 @@ body.on-snap #watermark{display:none;}
 .wbtn.main{background:linear-gradient(180deg,#e08a3c,#b5551c);border-color:#7f3a10;color:#fff6e6;text-shadow:0 1px 0 rgba(0,0,0,.25);}
 .wbtn.main:disabled{opacity:.78;}
 .wbtn.main.on{background:linear-gradient(180deg,#ffe9bc,#f5b95c);border-color:#b3761f;color:#5a2a08;text-shadow:none;}
-.tiffany-go{
-  position:absolute;right:3.4%;bottom:15.4%;z-index:11;
-  font-size:12px;padding:8px 12px 7px;white-space:nowrap;
-  background:linear-gradient(180deg,#d9f6f2,#81d8d0);border-color:#3aa79e;color:#0f4d48;
-  box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,.7);
-  animation:tiffanyPulse 1.9s infinite;
-}
-.tiffany-go:active,.tiffany-go.pressed{transform:translateY(2px);}
-@keyframes tiffanyPulse{
-  0%{box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,.75);}
-  70%{box-shadow:0 3px 0 #237a73, 0 0 0 14px rgba(129,216,208,0);}
-  100%{box-shadow:0 3px 0 #237a73, 0 0 0 0 rgba(129,216,208,0);}
-}
+.tiffany-go{display:none;}
 .walk-copy{bottom:1.2%;}
 
 /* =========================================================
@@ -555,12 +542,12 @@ body.on-snap #watermark{display:none;}
 #cupcake-color .chip.on[data-fcolor="mint"]{background:linear-gradient(180deg,#e2f7ec,#b4e6cd);border-color:#5fb98b;color:#1f5b3c;}
 
 /* =========================================================
-   3-4. 🎹 FAO 슈와츠 장난감 가게
+   3-4. 🎹 FAO 슈와츠 장난감 가게 (v2.1 — 센터 무대 장난감 + 피아노)
    ========================================================= */
 .toys-body{padding:0;overflow:hidden;}
 .toys-body::before{display:none;}
 .toys-veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(16,10,5,.5) 0%,rgba(16,10,5,.06) 22%,rgba(14,8,4,.1) 55%,rgba(12,7,3,.66) 100%);}
-.toys-ui{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;padding:9.4% 3.4% 10.8%;pointer-events:none;gap:5px;}
+.toys-ui{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:min(100vw, 100%);z-index:6;display:flex;flex-direction:column;align-items:center;padding:8.2% 3.4% 10.4%;pointer-events:none;gap:4px;}
 .toys-ui > *{pointer-events:auto;}
 .toy-shelf{
   display:flex;gap:5px;justify-content:center;align-items:stretch;width:100%;max-width:440px;
@@ -573,12 +560,14 @@ body.on-snap #watermark{display:none;}
   padding:2px 2px 2px;border-radius:12px;position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(247,231,206,.6));
   border:1.5px solid rgba(180,140,90,.35);
-  transition:transform .07s;
+  transition:transform .07s, background .15s, border-color .15s;
 }
 .toy-btn::after{content:'';position:absolute;inset:-4px;border-radius:14px;}
-.toy-btn img{height:46px;width:auto;max-width:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(70,40,15,.28));}
+.toy-btn img{height:44px;width:auto;max-width:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(70,40,15,.28));}
 .toy-btn span{font-family:var(--jua);font-size:10px;line-height:1.1;color:#6a4426;}
 .toy-btn:active,.toy-btn.pressed{transform:translateY(2px);}
+.toy-btn.on{background:linear-gradient(180deg,#fff3d2,#ffd88c);border-color:#d99a3a;box-shadow:0 0 0 2px rgba(217,154,58,.28) inset;}
+.toy-btn.on span{color:#5a3208;}
 .toy-btn.hop{animation:toyHop .5s cubic-bezier(.3,1.5,.5,1);}
 @keyframes toyHop{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-10px) scale(1.08) rotate(-4deg);}70%{transform:translateY(0) scale(.97) rotate(2deg);}100%{transform:translateY(0) scale(1);}}
 .toy-say{
@@ -589,15 +578,32 @@ body.on-snap #watermark{display:none;}
 }
 .toy-say.show{opacity:1;transform:translateY(0) scale(1);}
 .toys-spacer{flex:1 1 auto;min-height:0;pointer-events:none !important;}
+/* 🧸 센터 무대 — 피아노 바로 위 포근한 무대 (크게 등장한 장난감·쓰담쓰담·하트) */
+.toy-stage{
+  position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:430px;
+  border-radius:24px;overflow:hidden;touch-action:none;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 36%, #fff9ec 0%, #fbeed6 48%, #eed6ad 100%);
+  border:2.4px solid #fff3dc;
+  box-shadow:0 5px 0 rgba(20,10,4,.42), 0 12px 24px rgba(0,0,0,.38), inset 0 0 0 2px rgba(217,154,58,.14);
+}
+.toy-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+.toy-stage-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4;}
+.toy-stage-hint{
+  position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font-family:var(--jua);font-size:10.5px;line-height:1.1;color:#7a4a20;white-space:nowrap;
+  background:rgba(255,250,240,.9);border:1.4px solid rgba(224,176,118,.78);
+  padding:4px 11px 3px;border-radius:999px;box-shadow:0 1px 0 rgba(120,70,25,.18);
+  max-width:94%;overflow:hidden;text-overflow:ellipsis;
+}
 .piano-wrap{
-  width:100%;max-width:520px;padding:5px 6px 6px;border-radius:20px;
+  flex:none;width:100%;max-width:520px;padding:5px 6px 6px;border-radius:20px;
   background:linear-gradient(180deg,rgba(255,248,236,.95),rgba(247,231,206,.95));
   border:2px solid #fff3dc;box-shadow:0 5px 0 rgba(20,10,4,.45), 0 12px 24px rgba(0,0,0,.4);
   display:flex;flex-direction:column;gap:3px;touch-action:none;
 }
 .piano-hint{font-family:var(--jua);font-size:10.5px;line-height:1.2;color:#6a4426;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #piano-canvas{width:100%;height:auto;aspect-ratio:1000/560;display:block;border-radius:12px;touch-action:none;cursor:pointer;}
-.toys-bar{display:flex;gap:5px;justify-content:center;width:100%;max-width:440px;}
+.toys-bar{display:flex;gap:5px;justify-content:center;width:100%;max-width:440px;flex:none;}
 .tbtn{font-size:11.5px;padding:7px 10px 6px;box-shadow:0 3px 0 rgba(20,10,4,.5);flex:1 1 0;max-width:210px;}
 .tbtn.main.on{background:linear-gradient(180deg,#ffe9bc,#f5b95c);border-color:#b3761f;color:#5a2a08;}
 .tbtn.on{background:linear-gradient(180deg,#c9f1ec,#81d8d0);border-color:#3aa79e;color:#134f4a;}
@@ -610,6 +616,8 @@ body.on-snap #watermark{display:none;}
 .dimsum-body #dimsum-canvas{cursor:pointer;}
 .dimsum-status{font-family:var(--jua);font-size:12px;line-height:1.2;color:#0f4d48;text-align:center;background:linear-gradient(180deg,#e9fbf8,#c9f1ec);border:1.5px solid #81d8d0;border-radius:999px;padding:5px 10px 4px;box-shadow:0 1.5px 0 rgba(35,122,115,.25);}
 .chip.soy-btn{font-size:12px;padding:7px 12px 6px;width:100%;max-width:280px;background:linear-gradient(180deg,#fffaf0,#ffe7bf);border-color:#d99a3a;color:#6a3d0e;}
+.yum-sub{display:block;font-family:var(--body);font-weight:700;font-size:9px;letter-spacing:-.02em;opacity:.9;line-height:1;margin-top:2px;}
+#dimsum-yum{padding-top:6px;padding-bottom:6px;line-height:1.05;}
 
 /* =========================================================
    3-6. 📸 뉴욕 5번가 스냅사진관
@@ -744,9 +752,11 @@ body.on-snap #watermark{display:none;}
   .chip.tool{font-size:14px;padding:8px 6px 7px;}
   .chip.tool .ci{font-size:17px;}
   .toy-shelf{max-width:520px;padding:8px 10px 6px;gap:8px;}
-  .toy-btn img{height:72px;}
+  .toy-btn img{height:66px;}
   .toy-btn span{font-size:13px;}
   .toy-say{font-size:15px;height:30px;padding:5px 16px 4px;}
+  .toy-stage{max-width:560px;border-radius:30px;}
+  .toy-stage-hint{font-size:14px;bottom:8px;padding:6px 16px 5px;}
   .piano-wrap{max-width:640px;padding:8px 10px 10px;}
   .piano-hint{font-size:14px;}
   .toys-bar{max-width:560px;}
@@ -757,13 +767,11 @@ body.on-snap #watermark{display:none;}
   /* 전체 화면 무대형 방 (산책 · 장난감) */
   .walk-hud{top:7%;}
   .walk-badge{font-size:19px;padding:8px 20px 7px;}
-  .walk-count{font-size:15px;padding:4px 14px 3px;}
   .walk-tip{font-size:14px;padding:6px 16px 5px;}
   .walk-bar{gap:12px;bottom:6.4%;left:18%;right:18%;}
   .wbtn{font-size:16px;padding:11px 18px 10px;}
-  .tiffany-go{font-size:16px;padding:11px 18px 10px;bottom:14.2%;right:4%;}
-  .walk-progress{height:8px;}
-  .toys-ui{padding:8% 10% 8%;gap:8px;}
+  .walk-progress{height:5px;}
+  .toys-ui{padding:6.5% 10% 8%;gap:8px;}
   .toys-copy{bottom:1.4%;}
 
   /* 스냅 — 2열 그리드 */

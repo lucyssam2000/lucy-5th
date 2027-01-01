@@ -1,16 +1,17 @@
 /* =========================================================
-   🥯 베이글 & 🧁 매그놀리아 컵케이크 — bakery.js (v2.0)
-   커다란 베이글·컵케이크 · 토핑 고르기 → 베이글/컵케이크를 직접 톡·쓱 눌러 올리기
-   → 😋 냠냠 먹기: 접시는 그대로, 음식만 8번 한입! 밝고 귀여운 냠냠냠~ + 웃는 얼굴 😊😋
+   🥯 베이글 & 🧁 매그놀리아 컵케이크 — bakery.js (v2.1)
+   · 커다란 베이글·컵케이크 · 토핑 고르기 → 손가락으로 톡·쓱
+     "진짜 자유 그리기" — 누른 바로 그 자리(x, y)에 크림치즈·연어·아보카도·베리·꿀 /
+     버터크림·스프링클·체리·꽃·골드스타가 그대로 발리고 쌓여요! (자동 스냅·자동 배치 없음)
+   · 😋 냠냠 먹기 = 한 번 누르면 부드러운 스캘럽 한입 정확히 1번! (칼로 자른 반원 조각 없음)
+     접시는 100% 그대로, 핑크 하트 💗💕 & 반짝이 ✨ (웃는 얼굴 그림 없음)
+   · 방을 나갔다 다시 들어오면 언제나 갓 구운 통 베이글 · 새 컵케이크로 자동 리셋!
    ========================================================= */
 (function(){
   'use strict';
   const LP = window.LP;
   const W = 900, H = 700;
-  const BITES = 8, BITE_MS = 400;
-  const BITE_ANGLES = [ // 8방향 한입 (위에서 시작해 시계 방향)
-    -Math.PI / 2, -Math.PI / 4, 0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4, Math.PI, -Math.PI * 3 / 4
-  ];
+  const BITES = 8; // 한 번에 한입 × 8번이면 다 먹어요
 
   const FROST_FILTER = {
     pink: '',
@@ -19,58 +20,50 @@
   };
   const BAGEL_TOOL_NAME = { cream: '크림치즈', salmon: '훈제연어', avocado: '아보카도', berry: '베리', honey: '꿀 듬뿍' };
   const CUPCAKE_TOOL_NAME = { frosting: '버터크림', sprinkles: '스프링클', cherry: '체리', flower: '꽃', star: '골드스타' };
+  const BAGEL_TOOLS = ['cream', 'salmon', 'avocado', 'berry', 'honey'];
+  const CUPCAKE_TOOLS = ['frosting', 'sprinkles', 'cherry', 'flower', 'star'];
+  // 손가락이 지나가는 길에 찍히는 간격 (px)
+  const DAB_SPACING = { cream: 44, salmon: 50, avocado: 46, berry: 40, honey: 15, frosting: 30, sprinkles: 20, cherry: 76, flower: 72, star: 72 };
 
   /* ---------- 무대 배치 (커진 베이글 · 컵케이크가 접시 위 주인공!) ---------- */
   const BG = {
     plate: { x: 450, y: 432, rx: 345, ry: 238 },
     cx: 450, cy: 404, maxW: 574, maxH: 492, R: 300,
     hit: { x: 450, y: 420, rx: 326, ry: 274 },
-    slots: {
-      cream:   { x: 450, y: 392, w: 264, h: 226, rot: 0 },
-      salmon:  { x: 450, y: 341, w: 322, h: 256, rot: -0.08 },
-      avocado: { x: 324, y: 434, w: 252, h: 210, rot: -0.12 },
-      berry:   { x: 585, y: 410, w: 225, h: 195, rot: 0.06 }
-    },
-    face: { x: 748, y: 186, r: 46 },
     twinkles: [[178, 250], [236, 610], [700, 606], [772, 330], [604, 152], [300, 140]]
   };
   const CG = {
     plate: { x: 450, y: 626, rx: 300, ry: 76 },
     cx: 450, cy: 473, maxW: 336, maxH: 303, R: 350, carve: { x: 450, y: 392 },
     hit: { x: 450, y: 386, rx: 300, ry: 304 },
-    layers: [ { dy: -101, w: 271, h: 217 }, { dy: -181, w: 233, h: 194 }, { dy: -248, w: 194, h: 171 } ],
-    slots: {
-      sprinkles: { x: 450, y: 177, w: 230, h: 194, rot: 0 },
-      cherry:    { x: 450, y: 123, w: 96,  h: 120, rot: 0.12 },
-      flower:    { x: 574, y: 242, w: 119, h: 116, rot: -0.2 },
-      star:      { x: 318, y: 203, w: 108, h: 111, rot: 0.15 }
-    },
-    face: { x: 736, y: 172, r: 46 },
     twinkles: [[150, 560], [760, 520], [232, 330], [690, 320], [600, 210], [300, 200]]
   };
+  // 베이글 스캘럽 한입 위치 (링 둘레 8방향 — 접시 안쪽으로 쏙 들어오는 자리에서 시작!)
+  const BAGEL_BITE_ANGLES = [-42, 0, 42, 84, 126, 168, 210, 252];
+  // 컵케이크 스캘럽 한입 위치 (위쪽 프로스팅·케이크 겉둘레 8곳 — 물린 자리가 가장자리부터 스캘럽으로!)
+  const CUPCAKE_BITE_POINTS = [
+    [540, 388], [586, 445], [584, 522], [522, 556],
+    [378, 556], [316, 522], [314, 445], [360, 388]
+  ];
 
   const B = {
     kind: 'plain', tool: null,
-    tops: { cream: false, salmon: false, avocado: false, berry: false, honey: false },
-    topAt: {}, dropPos: {},
-    eating: false, eatStart: 0, bites: 0, eaten: false, bitePulse: 0
+    marks: [], bites: 0, eaten: false, bitePulse: 0, cheered: false
   };
   const C = {
-    color: 'pink', tool: null, frosting: 0, frostAt: [],
-    tops: { sprinkles: false, cherry: false, flower: false, star: false },
-    topAt: {}, dropPos: {},
-    eating: false, eatStart: 0, bites: 0, eaten: false, bitePulse: 0
+    color: 'pink', tool: null,
+    marks: [], bites: 0, eaten: false, bitePulse: 0, cheered: false
   };
   const S = { tab: 'bagel' };
 
   let canvas, ctx, fx, active = false, raf = 0, lastTs = 0, inited = false;
   let IMG = {}, crumbs = [];
   let hintB, hintC, bagelPanel, cupcakePanel, tabBtns;
-  let foodLayer, dragging = false, lastDragAt = 0;
+  let foodLayer, drag = null, lastSoundAt = 0, lastToastAt = 0;
 
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-  const mod = (v, m) => ((v % m) + m) % m;
+  const hasMark = (st, k) => st.marks.some(m => m.k === k);
 
   function loadAll(){
     const keys = ['bagel-plain', 'bagel-everything', 'cream-cheese', 'topping-salmon', 'topping-avocado', 'topping-berry',
@@ -176,41 +169,139 @@
     c.restore();
   }
 
-  /* ---------- 한입 자국 (음식 레이어만 8조각으로 냠냠, 접시는 안 건드려요) ---------- */
-  function carveBites(lc, cx, cy, k, R){
+  /* =========================================================
+     자유 그리기 토핑/스프레드 — 손가락 좌표 그대로!
+     ========================================================= */
+  function addDab(st, k, x, y, px, py){
+    if(st.marks.length >= 420) st.marks.shift();
+    const m = {
+      k: k, x: x, y: y, px: px == null ? null : px, py: py == null ? null : py,
+      rot: LP.rand(-0.55, 0.55), sc: LP.rand(0.9, 1.1), seed: Math.floor(Math.random() * 1e6)
+    };
+    if(k === 'frosting') m.col = C.color;
+    st.marks.push(m);
+    return m;
+  }
+  function findLastMark(st, k){
+    for(let i = st.marks.length - 1; i >= 0; i--){ if(st.marks[i].k === k) return st.marks[i]; }
+    return null;
+  }
+  function applyDab(st, k, x, y, prev, isDown){
+    let px = null, py = null;
+    if((k === 'honey' || k === 'frosting') && prev){ px = prev.x; py = prev.y; }
+    if(k === 'honey' && !prev){
+      const last = findLastMark(st, 'honey');
+      if(last && Math.hypot(last.x - x, last.y - y) < 96){ px = last.x; py = last.y; }
+    }
+    const m = addDab(st, k, x, y, px, py);
+    const now = performance.now();
+    if(now - lastSoundAt > 110){
+      lastSoundAt = now;
+      if(k === 'cream' || k === 'frosting') LP.sfx.squeeze();
+      else if(k === 'honey') LP.sfx.drizzle();
+      else if(k === 'sprinkles') LP.sfx.sprinkle();
+      else LP.sfx.plop();
+    }
+    // 톡 누르는 순간엔 포근한 반짝이, 쓱 문지르는 동안엔 가끔 하트 톡톡
+    if(isDown || Math.random() < 0.22){
+      const em = k === 'honey' ? ['✨', '🍯'] : k === 'frosting' ? ['✨', '🍦', '💕'] : ['✨', '💕', '💗'];
+      fxSparks(x, y, isDown ? 4 : 2, em);
+    }
+    // 모든 토핑을 하나 이상 올리면 루시가 한 번 박수
+    const tools = (st === B) ? BAGEL_TOOLS : CUPCAKE_TOOLS;
+    if(!st.cheered && tools.every(tk => hasMark(st, tk))){
+      st.cheered = true;
+      LP.host.cheer(st === B ? 'bakery' : 'bakery', st === B ? '와, 토핑 가득! 정말 맛있어 보여 😋' : '와, 컵케이크가 반짝반짝! 정말 예뻐 🧁');
+    }
+    syncChips(); updateHints();
+    return m;
+  }
+
+  function drawHoneyDab(lc, m, dy){
+    const x = m.x, y = m.y + dy;
+    lc.save();
+    lc.lineCap = 'round'; lc.lineJoin = 'round';
+    lc.strokeStyle = 'rgba(255,196,64,.92)';
+    lc.shadowColor = 'rgba(160,95,10,.35)'; lc.shadowBlur = 8;
+    if(m.px != null && m.py != null){
+      lc.lineWidth = 20 * (m.sc || 1);
+      lc.beginPath(); lc.moveTo(m.px, m.py + dy); lc.lineTo(x, y); lc.stroke();
+    } else {
+      lc.fillStyle = 'rgba(255,206,84,.95)';
+      lc.beginPath(); lc.ellipse(x, y, 27, 19, m.rot, 0, Math.PI * 2); lc.fill();
+    }
+    lc.shadowBlur = 0;
+    lc.fillStyle = 'rgba(255,248,206,.85)';
+    lc.beginPath(); lc.ellipse(x - 4, y - 4, 8, 4, -0.4, 0, Math.PI * 2); lc.fill();
+    lc.restore();
+  }
+
+  /* ---------- 손가락 자리에 그리는 토핑들 (겹겹이 마음껏 쌓기!) ---------- */
+  function drawMarks(lc, st, dy){
+    st.marks.forEach(m => {
+      const x = m.x, y = m.y + dy;
+      const k = m.k;
+      if(k === 'cream') drawFit(lc, 'cream-cheese', x, y, 122, 104, m.rot, { scale: m.sc });
+      else if(k === 'salmon') drawFit(lc, 'topping-salmon', x, y, 126, 100, m.rot * 1.4, { scale: m.sc });
+      else if(k === 'avocado') drawFit(lc, 'topping-avocado', x, y, 104, 88, m.rot, { scale: m.sc });
+      else if(k === 'berry') drawFit(lc, 'topping-berry', x, y, 88, 76, m.rot, { scale: m.sc });
+      else if(k === 'honey') drawHoneyDab(lc, m, dy);
+      else if(k === 'frosting') drawFit(lc, 'cupcake-frosting', x, y, 100, 92, m.rot, { filter: FROST_FILTER[m.col] || '', scale: m.sc });
+      else if(k === 'sprinkles') drawFit(lc, 'cupcake-sprinkles', x, y, 92, 78, m.rot, { scale: m.sc });
+      else if(k === 'cherry') drawFit(lc, 'cupcake-cherry', x, y, 56, 66, m.rot * 0.6, { scale: m.sc });
+      else if(k === 'flower') drawFit(lc, 'cupcake-flower', x, y, 66, 62, m.rot, { scale: m.sc });
+      else if(k === 'star') drawFit(lc, 'cupcake-star', x, y, 58, 58, m.rot, { scale: m.sc });
+    });
+  }
+
+  /* =========================================================
+     스캘럽 한입 (부드러운 둥근 한입 자국 — 칼로 자른 조각 아님!)
+     접시는 안 건드리고 음식 레이어만 부드럽게 파여요.
+     ========================================================= */
+  function bagelBiteCircles(i){
+    const deg = BAGEL_BITE_ANGLES[i % BAGEL_BITE_ANGLES.length];
+    const a = deg * Math.PI / 180;
+    const bx = BG.cx + Math.cos(a) * 262, by = BG.cy + Math.sin(a) * 222;
+    let dx = BG.cx - bx, dy = BG.cy - by;
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const nx = -dy, ny = dx;
+    return [
+      { x: bx, y: by, r: 58 },
+      { x: bx + dx * 40 + nx * 22, y: by + dy * 40 + ny * 22, r: 48 },
+      { x: bx + dx * 34 - nx * 26, y: by + dy * 34 - ny * 26, r: 40 },
+      { x: bx + dx * 82, y: by + dy * 82, r: 30 }
+    ];
+  }
+  function cupcakeBiteCircles(i){
+    const p = CUPCAKE_BITE_POINTS[i % CUPCAKE_BITE_POINTS.length];
+    let dx = CG.carve.x - p[0], dy = CG.carve.y - p[1];
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const nx = -dy, ny = dx;
+    return [
+      { x: p[0], y: p[1], r: 56 },
+      { x: p[0] + dx * 38 + nx * 22, y: p[1] + dy * 38 + ny * 22, r: 48 },
+      { x: p[0] + dx * 32 - nx * 24, y: p[1] + dy * 32 - ny * 24, r: 40 },
+      { x: p[0] + dx * 76, y: p[1] + dy * 76, r: 30 }
+    ];
+  }
+  function carveBites(lc, kind, k){
     if(k <= 0) return;
     lc.save();
     lc.globalCompositeOperation = 'destination-out';
     lc.fillStyle = '#000';
     for(let i = 0; i < k; i++){
-      const a0 = -Math.PI / 2 + i * Math.PI / 4;
-      const a1 = a0 + Math.PI / 4;
-      // 1) 한 조각(1/8) 동강
-      lc.beginPath();
-      lc.moveTo(cx, cy);
-      lc.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
-      lc.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
-      lc.closePath();
-      lc.fill();
-      // 2) 마지막으로 냠 한 조각의 경계(남은 음식 쪽)에 작은 동그란 한입 자국 3개
-      if(i === k - 1){
-        [[0.97, 0.125, 0.02], [0.68, 0.15, 0.04], [0.34, 0.13, 0.035]].forEach(h => {
-          const rad = h[0] * R, cr = h[1] * R, ang = a1 + h[2];
-          lc.beginPath();
-          lc.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, cr, 0, Math.PI * 2);
-          lc.fill();
-        });
-      }
+      const circles = kind === 'bagel' ? bagelBiteCircles(i) : cupcakeBiteCircles(i);
+      circles.forEach(p => { lc.beginPath(); lc.arc(p.x, p.y, p.r, 0, Math.PI * 2); lc.fill(); });
     }
     lc.restore();
   }
-  function drawCarved(c, paint, cx, cy, k, R, pulse, shrink){
+  function drawCarved(c, paint, cx, cy, k, R, pulse, shrink, kind){
     if(!foodLayer) return;
     const lc = foodLayer.getContext('2d');
     lc.setTransform(1, 0, 0, 1, 0, 0);
     lc.clearRect(0, 0, W, H);
     paint(lc);
-    if(k > 0) carveBites(lc, cx, cy, k, R);
+    if(k > 0) carveBites(lc, kind, k);
     c.save();
     if(pulse > 0.001){
       c.translate(cx, cy);
@@ -225,80 +316,26 @@
     c.restore();
   }
 
-  /* ---------- 토핑 팝인 (누른 자리에서 스르륵 제자리로) ---------- */
-  function popState(st, slot, now, dur){
-    const t0 = st.topAt ? st.topAt[slot.key] : 0;
-    if(!t0) return { p: 1, x: slot.x, y: slot.y, scale: 1 };
-    const p = LP.clamp((now - t0) / (dur || 380), 0, 1);
-    if(p >= 1) return { p: 1, x: slot.x, y: slot.y, scale: 1 };
-    const from = (st.dropPos && st.dropPos[slot.key]) || slot;
-    const e = easeOut(p), eb = easeBack(p);
-    return { p: p, x: slot.x + (from.x - slot.x) * (1 - e), y: slot.y + (from.y - slot.y) * (1 - e), scale: 0.32 + 0.68 * eb };
-  }
-
   /* ---------- 베이글 ---------- */
-  function drawHoney(c, cx, cy, p){
-    c.save();
-    c.globalAlpha = Math.min(1, 0.25 + p * 0.85);
-    const sc = 0.42 + 0.58 * easeOut(p);
-    c.translate(cx, cy); c.scale(sc, sc); c.translate(-cx, -cy);
-    c.lineCap = 'round';
-    c.strokeStyle = 'rgba(255,196,64,.92)'; c.lineWidth = 21;
-    c.shadowColor = 'rgba(160,95,10,.35)'; c.shadowBlur = 8;
-    [
-      [cx - 180, cy - 75, cx, cy - 165, cx + 180, cy - 60],
-      [cx - 150, cy - 15, cx, cy - 90, cx + 165, cy - 8],
-      [cx - 165, cy - 112, cx, cy - 192, cx + 165, cy - 108]
-    ].forEach(q => {
-      c.beginPath(); c.moveTo(q[0], q[1]); c.quadraticCurveTo(q[2], q[3], q[4], q[5]); c.stroke();
-    });
-    c.fillStyle = 'rgba(255,222,120,.95)';
-    c.beginPath(); c.ellipse(cx, cy - 57, 39, 18, 0, 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
   function drawBagel(c, ts){
-    const eating = B.eating, eaten = B.eaten && !B.eating;
+    const eaten = B.eaten;
     drawPlate(c, BG.plate.x, BG.plate.y, BG.plate.rx, BG.plate.ry);
     if(eaten){
       drawCrumbsLeft(c, 'bagel');
-      drawYumFace(c, BG.face.x, BG.face.y, BG.face.r, 'yum', ts, B.bitePulse);
       drawTwinkles(c, BG.twinkles, ts, true);
       return;
     }
-    const bob = eating ? 0 : Math.sin(ts / 700) * 3;
+    const bob = Math.sin(ts / 700) * 3;
     const cy = BG.cy + bob;
-    const now = performance.now();
     const paint = (lc) => {
       lc.save(); lc.fillStyle = 'rgba(90,55,25,.22)';
       lc.beginPath(); lc.ellipse(BG.cx, cy + 182, 268, 44, 0, 0, Math.PI * 2); lc.fill(); lc.restore();
       drawFit(lc, B.kind === 'everything' ? 'bagel-everything' : 'bagel-plain', BG.cx, cy, BG.maxW, BG.maxH, 0);
-      if(B.tops.cream){
-        const s = popState(B, Object.assign({ key: 'cream' }, BG.slots.cream), now);
-        drawFit(lc, 'cream-cheese', s.x, s.y + (cy - BG.cy), BG.slots.cream.w, BG.slots.cream.h, 0, { scale: s.scale });
-      }
-      if(B.tops.honey){
-        const p = B.topAt.honey ? LP.clamp((now - B.topAt.honey) / 420, 0, 1) : 1;
-        drawHoney(lc, BG.cx, cy, p);
-      }
-      if(B.tops.salmon){
-        const s = popState(B, Object.assign({ key: 'salmon' }, BG.slots.salmon), now);
-        drawFit(lc, 'topping-salmon', s.x, s.y + (cy - BG.cy), BG.slots.salmon.w, BG.slots.salmon.h, BG.slots.salmon.rot, { scale: s.scale });
-      }
-      if(B.tops.avocado){
-        const s = popState(B, Object.assign({ key: 'avocado' }, BG.slots.avocado), now);
-        drawFit(lc, 'topping-avocado', s.x, s.y + (cy - BG.cy), BG.slots.avocado.w, BG.slots.avocado.h, BG.slots.avocado.rot, { scale: s.scale });
-      }
-      if(B.tops.berry){
-        const s = popState(B, Object.assign({ key: 'berry' }, BG.slots.berry), now);
-        drawFit(lc, 'topping-berry', s.x, s.y + (cy - BG.cy), BG.slots.berry.w, BG.slots.berry.h, BG.slots.berry.rot, { scale: s.scale });
-      }
+      drawMarks(lc, B, cy - BG.cy);
     };
-    if(B.bites > 0) drawCarved(c, paint, BG.cx, BG.cy, B.bites, BG.R, B.bitePulse, 1 - 0.028 * B.bites);
+    if(B.bites > 0) drawCarved(c, paint, BG.cx, BG.cy, B.bites, BG.R, B.bitePulse, 1 - 0.018 * B.bites, 'bagel');
     else paint(c);
-    if(eating || eaten){
-      drawYumFace(c, BG.face.x, BG.face.y, BG.face.r, B.bites < 4 ? 'happy' : 'yum', ts, B.bitePulse);
-      drawTwinkles(c, BG.twinkles, ts, true);
-    }
+    if(B.bitePulse > 0.06) drawTwinkles(c, BG.twinkles, ts, true);
   }
   function drawCrumbsLeft(c, kind){
     c.save();
@@ -315,95 +352,34 @@
 
   /* ---------- 컵케이크 ---------- */
   function drawCupcake(c, ts){
-    const eating = C.eating, eaten = C.eaten && !C.eating;
+    const eaten = C.eaten;
     drawPlate(c, CG.plate.x, CG.plate.y, CG.plate.rx, CG.plate.ry);
     if(eaten){
       drawCrumbsLeft(c, 'cupcake');
-      drawYumFace(c, CG.face.x, CG.face.y, CG.face.r, 'yum', ts, C.bitePulse);
       drawTwinkles(c, CG.twinkles, ts, true);
       return;
     }
-    const bob = eating ? 0 : Math.sin(ts / 700) * 3;
+    const bob = Math.sin(ts / 700) * 3;
     const cy = CG.cy + bob;
-    const now = performance.now();
-    const filt = FROST_FILTER[C.color] || '';
     const paint = (lc) => {
       lc.save(); lc.fillStyle = 'rgba(90,55,25,.22)';
-      lc.beginPath(); lc.ellipse(CG.cx, cy + 158, 158, 28, 0, 0, Math.PI * 2); lc.fill(); lc.restore();
+      lc.beginPath(); lc.ellipse(CG.cx, cy + 148, 158, 28, 0, 0, Math.PI * 2); lc.fill(); lc.restore();
       drawFit(lc, 'cupcake-base', CG.cx, cy, CG.maxW, CG.maxH, 0);
-      for(let i = 0; i < Math.min(C.frosting, 3); i++){
-        const L = CG.layers[i];
-        const t0 = C.frostAt[i] || 0;
-        const p = t0 ? LP.clamp((now - t0) / 300, 0, 1) : 1;
-        const sc = p >= 1 ? 1 : 0.45 + 0.55 * easeBack(p);
-        drawFit(lc, 'cupcake-frosting', CG.cx, cy + L.dy + (1 - easeOut(p)) * 18, L.w, L.h, 0, { filter: filt, scale: sc });
-      }
-      ['sprinkles', 'flower', 'star', 'cherry'].forEach(k => {
-        if(!C.tops[k]) return;
-        const slot = CG.slots[k];
-        const s = popState(C, Object.assign({ key: k }, slot), now);
-        drawFit(lc, 'cupcake-' + k, s.x, s.y + (cy - CG.cy), slot.w, slot.h, slot.rot, { filter: k === 'sprinkles' ? '' : filt, scale: s.scale });
-      });
+      drawMarks(lc, C, cy - CG.cy);
     };
-    if(C.bites > 0) drawCarved(c, paint, CG.carve.x, CG.carve.y, C.bites, CG.R, C.bitePulse, 1 - 0.028 * C.bites);
+    if(C.bites > 0) drawCarved(c, paint, CG.carve.x, CG.carve.y, C.bites, CG.R, C.bitePulse, 1 - 0.018 * C.bites, 'cupcake');
     else paint(c);
-    if(eating || eaten){
-      drawYumFace(c, CG.face.x, CG.face.y, CG.face.r, C.bites < 4 ? 'happy' : 'yum', ts, C.bitePulse);
-      drawTwinkles(c, CG.twinkles, ts, true);
-    }
+    if(C.bitePulse > 0.06) drawTwinkles(c, CG.twinkles, ts, true);
   }
 
-  /* ---------- 귀여운 웃는 얼굴 😊 / 😋 + 반짝이 ---------- */
-  function drawYumFace(c, x, y, r, mood, ts, pulse){
-    const bob = Math.sin(ts / 300) * 3;
-    const sc = 1 + pulse * 0.14;
-    c.save();
-    c.translate(x, y + bob);
-    c.scale(sc, sc);
-    // 얼굴
-    const g = c.createRadialGradient(0, -r * 0.2, r * 0.1, 0, 0, r);
-    g.addColorStop(0, '#fffaf0'); g.addColorStop(.8, '#ffe9c2'); g.addColorStop(1, '#ffd79a');
-    c.fillStyle = g;
-    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#e0a051'; c.lineWidth = 4; c.stroke();
-    // 볼터치
-    c.fillStyle = 'rgba(255,150,140,.55)';
-    c.beginPath(); c.ellipse(-r * 0.52, r * 0.16, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(r * 0.52, r * 0.16, r * 0.19, r * 0.13, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#5a3318'; c.fillStyle = '#5a3318'; c.lineCap = 'round'; c.lineJoin = 'round';
-    if(mood === 'happy'){
-      // 😊 동그란 눈 + 방긋 미소
-      c.beginPath(); c.arc(-r * 0.33, -r * 0.08, r * 0.115, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(r * 0.33, -r * 0.08, r * 0.115, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.9)';
-      c.beginPath(); c.arc(-r * 0.30, -r * 0.12, r * 0.04, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(r * 0.36, -r * 0.12, r * 0.04, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#5a3318'; c.lineWidth = r * 0.085;
-      c.beginPath(); c.moveTo(-r * 0.24, r * 0.2); c.quadraticCurveTo(0, r * 0.46, r * 0.24, r * 0.2); c.stroke();
-    } else {
-      // 😋 눈웃음 + 냠냠 입(혀까지)
-      c.lineWidth = r * 0.1;
-      c.beginPath(); c.moveTo(-r * 0.46, -r * 0.04); c.quadraticCurveTo(-r * 0.32, -r * 0.24, -r * 0.18, -r * 0.04); c.stroke();
-      c.beginPath(); c.moveTo(r * 0.18, -r * 0.04); c.quadraticCurveTo(r * 0.32, -r * 0.24, r * 0.46, -r * 0.04); c.stroke();
-      c.fillStyle = '#8f3a28';
-      c.beginPath();
-      c.moveTo(-r * 0.3, r * 0.14);
-      c.quadraticCurveTo(0, r * 0.16, r * 0.3, r * 0.14);
-      c.quadraticCurveTo(r * 0.28, r * 0.62, 0, r * 0.64);
-      c.quadraticCurveTo(-r * 0.28, r * 0.62, -r * 0.3, r * 0.14);
-      c.closePath(); c.fill();
-      c.fillStyle = '#ff8f8f';
-      c.beginPath(); c.ellipse(0, r * 0.48, r * 0.2, r * 0.14, 0, 0, Math.PI * 2); c.fill();
-    }
-    c.restore();
-  }
+  /* ---------- 핑크빛 반짝이 ✨ ---------- */
   function drawTwinkles(c, pts, ts, on){
     if(!on) return;
     c.save();
     pts.forEach((p, i) => {
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(ts / 520 + i * 1.4));
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(ts / 460 + i * 1.4));
       c.globalAlpha = tw * 0.9;
-      c.fillStyle = i % 2 ? '#fff3c2' : '#bff2ed';
+      c.fillStyle = i % 2 ? '#ffd0e0' : '#ffe7c4';
       twinkle(c, p[0], p[1], 12 + (i % 3) * 5);
     });
     c.restore();
@@ -412,15 +388,15 @@
   /* ---------- crumbs (한입 부스러기) ---------- */
   function spawnFoodCrumbs(cx, cy, angle, rad, colors, n){
     for(let i = 0; i < n; i++){
-      const a = angle + LP.rand(-0.5, 0.5);
-      const r0 = rad * LP.rand(0.35, 0.8);
+      const a = angle + LP.rand(-0.6, 0.6);
+      const r0 = rad * LP.rand(0.25, 0.7);
       crumbs.push({
         x: cx + Math.cos(a) * r0, y: cy + Math.sin(a) * r0,
-        vx: Math.cos(a) * LP.rand(50, 170) + LP.rand(-40, 40), vy: Math.sin(a) * LP.rand(50, 170) - LP.rand(70, 170),
+        vx: Math.cos(a) * LP.rand(40, 150) + LP.rand(-40, 40), vy: Math.sin(a) * LP.rand(40, 150) - LP.rand(60, 150),
         life: 1, r: LP.rand(4, 9), col: LP.pick(colors)
       });
     }
-    if(crumbs.length > 80) crumbs.splice(0, crumbs.length - 80);
+    if(crumbs.length > 90) crumbs.splice(0, crumbs.length - 90);
   }
   function drawCrumbs(c, dt){
     if(!crumbs.length) return;
@@ -437,42 +413,10 @@
     crumbs = crumbs.filter(p => p.life > 0);
   }
 
-  /* ---------- 냠냠 8번 한입 ---------- */
-  function advanceEat(st, ts, kind){
-    if(!st.eating) return;
-    const el = ts - st.eatStart;
-    const target = Math.min(BITES, Math.floor(el / BITE_MS) + 1);
-    while(st.bites < target){
-      const idx = st.bites; st.bites++;
-      st.bitePulse = 1;
-      LP.sfx.chomp(idx);
-      const ang = -Math.PI / 2 + (idx + 0.5) * Math.PI / 4;
-      if(kind === 'bagel'){
-        spawnFoodCrumbs(BG.cx, BG.cy, ang, 200, ['#e4b06f', '#c98c4a', '#f2d39a', '#b97b3c'], 9);
-        fxSparks(450 + Math.cos(ang) * 170, 404 + Math.sin(ang) * 150, 5, ['✨', '😋', '🥯']);
-      } else {
-        spawnFoodCrumbs(450, 400, ang, 170, ['#f6c7d3', '#e2b06d', '#fff3dc', '#f7b5c6'], 9);
-        fxSparks(450 + Math.cos(ang) * 140, 400 + Math.sin(ang) * 130, 5, ['✨', '😋', '🧁']);
-      }
-    }
-    if(el >= BITES * BITE_MS + 260){
-      st.eating = false; st.eaten = true; st.bites = BITES;
-      if(kind === 'bagel'){
-        LP.host.cheer('bakery', '냠냠! 뉴욕 베이글 다 먹었어요 😋');
-        LP.toast('😋 냠냠냠~ 접시가 반짝반짝! 다 먹었어요 ✨', 1900);
-      } else {
-        LP.host.cheer('bakery', '냠냠! 매그놀리아 컵케이크 다 먹었어요 😋');
-        LP.toast('😋 냠냠냠~ 접시가 반짝반짝! 다 먹었어요 ✨', 1900);
-      }
-      syncChips(); updateHints();
-    }
-  }
-
   function frame(ts){
     if(!active) return;
     const dt = lastTs ? Math.min(64, ts - lastTs) : 16;
     lastTs = ts;
-    if(S.tab === 'bagel') advanceEat(B, ts, 'bagel'); else advanceEat(C, ts, 'cupcake');
     B.bitePulse = Math.max(0, B.bitePulse - dt / 240);
     C.bitePulse = Math.max(0, C.bitePulse - dt / 240);
     if(ctx){
@@ -497,53 +441,53 @@
     document.querySelectorAll('#bagel-tools .tool').forEach(c => {
       const k = c.dataset.ftop;
       c.classList.toggle('sel', B.tool === k);
-      c.classList.toggle('done', !!B.tops[k]);
+      c.classList.toggle('done', hasMark(B, k));
       c.setAttribute('aria-pressed', String(B.tool === k));
     });
     document.querySelectorAll('#cupcake-color .chip').forEach(c => c.classList.toggle('on', c.dataset.fcolor === C.color));
     document.querySelectorAll('#cupcake-tools .tool').forEach(c => {
       const k = c.dataset.ctop;
       c.classList.toggle('sel', C.tool === k);
-      c.classList.toggle('done', k === 'frosting' ? C.frosting >= 3 : !!C.tops[k]);
+      c.classList.toggle('done', hasMark(C, k));
       c.setAttribute('aria-pressed', String(C.tool === k));
     });
   }
   function updateHints(){
     if(hintB){
-      if(B.eating) hintB.textContent = '냠냠냠~ 냠냠 먹는 중! 😋';
-      else if(B.eaten) hintB.textContent = '냠냠! 다 먹었어요. 🧹 새로 만들기로 또 만들어요';
-      else if(B.tool) hintB.textContent = '베이글을 톡 눌러 ' + BAGEL_TOOL_NAME[B.tool] + ' 올려요!';
-      else if(Object.values(B.tops).some(v => v)) hintB.textContent = '냠냠 먹거나 토핑을 더 올려도 좋아요 😋';
-      else hintB.textContent = '토핑을 고르고, 베이글을 톡 눌러 발라요!';
+      if(B.eaten) hintB.textContent = '냠냠! 다 먹었어요. 🧹 새로 만들기로 또 만들어요';
+      else if(B.tool) hintB.textContent = BAGEL_TOOL_NAME[B.tool] + ' — 베이글 위를 톡! 쓱쓱 문질러 발라요!';
+      else if(B.marks.length && B.bites > 0) hintB.textContent = '냠냠 ' + B.bites + '/' + BITES + ' 한입! 또 누르면 한입 더 😋';
+      else if(B.marks.length) hintB.textContent = '베이글 완성! 😋 냠냠 먹기는 한 번에 한입!';
+      else hintB.textContent = '토핑을 고르고, 베이글 위에 톡·쓱 문질러 발라요!';
     }
     if(hintC){
-      const done = ['sprinkles', 'cherry', 'flower', 'star'].filter(k => C.tops[k]).length;
-      if(C.eating) hintC.textContent = '냠냠냠~ 냠냠 먹는 중! 😋';
-      else if(C.eaten) hintC.textContent = '냠냠! 다 먹었어요. 🧹 새로 만들기로 또 만들어요';
-      else if(C.tool) hintC.textContent = '컵케이크를 톡 눌러 ' + CUPCAKE_TOOL_NAME[C.tool] + (C.tool === 'frosting' ? ' 짜요!' : ' 올려요!');
-      else if(C.frosting >= 3 && done >= 3) hintC.textContent = '🍰 완벽한 매그놀리아 컵케이크! 냠냠 먹어 볼까요?';
-      else if(C.frosting === 0 && done === 0) hintC.textContent = '토핑을 고르고, 컵케이크를 톡 눌러 올려요!';
-      else hintC.textContent = '버터크림 ' + C.frosting + '층! 토핑을 더 올려도 좋아요 ✨';
+      if(C.eaten) hintC.textContent = '냠냠! 다 먹었어요. 🧹 새로 만들기로 또 만들어요';
+      else if(C.tool) hintC.textContent = CUPCAKE_TOOL_NAME[C.tool] + ' — 컵케이크 위에 톡! 쓱쓱 ' + (C.tool === 'frosting' ? '짜요!' : '올려요!');
+      else if(C.marks.length && C.bites > 0) hintC.textContent = '냠냠 ' + C.bites + '/' + BITES + ' 한입! 또 누르면 한입 더 😋';
+      else if(C.marks.length) hintC.textContent = '컵케이크 완성! 😋 냠냠 먹기는 한 번에 한입!';
+      else hintC.textContent = '토핑을 고르고, 컵케이크 위에 톡·쓱 짜고 올려요!';
     }
   }
-  function setTab(tab){
+  function setTab(tab, silent){
     S.tab = tab;
-    tabBtns.forEach(t => t.classList.toggle('on', t.dataset.btab2 === tab));
+    if(tabBtns) tabBtns.forEach(t => t.classList.toggle('on', t.dataset.btab2 === tab));
     if(bagelPanel) bagelPanel.hidden = tab !== 'bagel';
     if(cupcakePanel) cupcakePanel.hidden = tab !== 'cupcake';
-    LP.sfx.tick();
+    drag = null;
+    if(!silent) LP.sfx.tick();
+    syncChips(); updateHints();
   }
 
   /* ---------- 베이글 조작 ---------- */
   function bagelKind(k){
+    if(B.kind === k) return;
     B.kind = k;
-    if(B.eaten || B.eating){ B.eaten = false; B.eating = false; B.bites = 0; }
+    B.marks = []; B.bites = 0; B.eaten = false; B.bitePulse = 0; B.cheered = false;
     syncChips(); updateHints();
     LP.sfx.popSoft();
   }
   function pickBagelTool(k){
-    if(B.eating) return;
-    if(B.eaten){ LP.toast('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return; }
+    if(B.eaten){ toastOnce('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return; }
     B.tool = B.tool === k ? null : k;
     LP.sfx.tick();
     syncChips(); updateHints();
@@ -553,42 +497,44 @@
     return dx * dx + dy * dy <= 1;
   }
   function placeBagel(x, y){
-    if(B.eating) return false;
-    if(B.eaten){ LP.toast('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요', 1600); return false; }
+    if(B.eaten){ toastOnce('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return false; }
+    if(!B.tool){ toastOnce('아래에서 토핑을 먼저 골라요 👇'); return false; }
     if(!hitBagel(x, y)) return false;
-    if(!B.tool){
-      LP.toast('아래에서 토핑을 먼저 골라요 👇', 1400);
-      LP.sfx.tick();
-      return false;
-    }
-    const k = B.tool;
-    if(B.tops[k]){ LP.sfx.tick(); return false; }
-    B.tops[k] = true;
-    B.topAt[k] = performance.now();
-    B.dropPos[k] = { x: x, y: y };
-    if(k === 'cream') LP.sfx.squeeze();
-    else if(k === 'honey') LP.sfx.drizzle();
-    else LP.sfx.plop();
-    const sl = k === 'honey' ? { x: BG.cx, y: BG.cy } : BG.slots[k];
-    fxSparks(sl.x, sl.y, 7, k === 'honey' ? ['✨', '🍯'] : ['✨', '🥯', '🍓', '🥑', '🐟', '🧀']);
-    if(Object.values(B.tops).length && Object.values(B.tops).every(v => v)) LP.host.cheer('bakery', '와, 토핑 가득! 정말 맛있어 보여 😋');
-    syncChips(); updateHints();
+    applyDab(B, B.tool, x, y, null, true);
     return true;
   }
+  function bagelBiteFx(i){
+    const circles = bagelBiteCircles(i);
+    const p = circles[0];
+    let dx = BG.cx - p.x, dy = BG.cy - p.y;
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const ang = Math.atan2(dy, dx);
+    spawnFoodCrumbs(p.x, p.y, ang, 70, ['#e4b06f', '#c98c4a', '#f2d39a', '#b97b3c'], 8);
+    fxSparks(p.x, p.y, 6, ['💗', '💕', '✨', '🥯']);
+  }
+  /* 😋 냠냠 먹기 — 한 번 누르면 스캘럽 한입 정확히 1번! */
   function bagelYum(){
-    if(B.eating) return;
     if(B.eaten){ LP.toast('냠냠! 이미 다 먹었어요 😋 🧹 새로 만들기!'); LP.sfx.tick(); return; }
-    B.eating = true; B.eatStart = performance.now(); B.bites = 0; B.bitePulse = 0; B.eaten = false;
-    LP.host.cheer('bakery', '냠냠냠~ 뉴욕 베이글 최고야 😋');
-    LP.toast('😋 냠냠냠~ 뉴욕 베이글을 한입!', 1700);
-    LP.sparks(fx, 50, 45, 8, ['😋', '✨', '🥯', '💛']);
-    syncChips(); updateHints();
+    if(B.bites >= BITES) return;
+    const i = B.bites;
+    B.bites++;
+    B.bitePulse = 1;
+    LP.sfx.chomp(i);
+    bagelBiteFx(i);
+    if(B.bites >= BITES){
+      B.eaten = true;
+      LP.host.cheer('bakery', '냠냠! 뉴욕 베이글 다 먹었어요 😋');
+      LP.toast('😋 냠냠! 뉴욕 베이글을 다 먹었어요 ✨', 1900);
+      LP.sparks(fx, 50, 42, 10, ['💗', '💕', '✨', '🥯']);
+      syncChips(); updateHints();
+    } else {
+      LP.toast('😋 냠! 한입 냠냠 (' + (BITES - B.bites) + '한입 남았어요) 💗', 1100);
+      updateHints();
+    }
   }
   function bagelReset(){
-    B.kind = 'plain'; B.tool = null; B.eaten = false; B.eating = false; B.bites = 0; B.bitePulse = 0;
-    Object.keys(B.tops).forEach(k => { B.tops[k] = false; });
-    B.topAt = {}; B.dropPos = {};
-    crumbs = [];
+    B.kind = 'plain'; B.tool = null; B.marks = []; B.bites = 0; B.eaten = false; B.bitePulse = 0; B.cheered = false;
+    crumbs = []; drag = null;
     LP.sfx.popSoft();
     syncChips(); updateHints();
   }
@@ -596,13 +542,11 @@
   /* ---------- 컵케이크 조작 ---------- */
   function cupcakeColor(col){
     C.color = col;
-    if(C.eaten || C.eating){ C.eaten = false; C.eating = false; C.bites = 0; }
     syncChips(); updateHints();
     LP.sfx.tick();
   }
   function pickCupcakeTool(k){
-    if(C.eating) return;
-    if(C.eaten){ LP.toast('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return; }
+    if(C.eaten){ toastOnce('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return; }
     C.tool = C.tool === k ? null : k;
     LP.sfx.tick();
     syncChips(); updateHints();
@@ -612,83 +556,126 @@
     return dx * dx + dy * dy <= 1;
   }
   function placeCupcake(x, y){
-    if(C.eating) return false;
-    if(C.eaten){ LP.toast('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요', 1600); return false; }
+    if(C.eaten){ toastOnce('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return false; }
+    if(!C.tool){ toastOnce('아래에서 토핑을 먼저 골라요 👇'); return false; }
     if(!hitCupcake(x, y)) return false;
-    if(!C.tool){
-      LP.toast('아래에서 토핑을 먼저 골라요 👇', 1400);
-      LP.sfx.tick();
-      return false;
-    }
-    const k = C.tool, now = performance.now();
-    if(k === 'frosting'){
-      if(C.frosting >= 3){ LP.toast('버터크림이 벌써 3층! 토핑을 골라 올려요 🍒', 1500); LP.sfx.tick(); return false; }
-      C.frosting++;
-      C.frostAt[C.frosting - 1] = now;
-      LP.sfx.squeeze();
-      fxSparks(450, CG.cy + CG.layers[C.frosting - 1].dy, 7, ['🍦', '✨', '🌸']);
-    } else {
-      if(C.tops[k]){ LP.sfx.tick(); return false; }
-      C.tops[k] = true; C.topAt[k] = now; C.dropPos[k] = { x: x, y: y };
-      if(k === 'sprinkles') LP.sfx.sprinkle(); else LP.sfx.plop();
-      const sl = CG.slots[k];
-      fxSparks(sl.x, sl.y, 7, ['✨', '🍒', '🌸', '⭐', '🌈']);
-    }
-    syncChips(); updateHints();
+    applyDab(C, C.tool, x, y, null, true);
     return true;
   }
+  function cupcakeBiteFx(i){
+    const circles = cupcakeBiteCircles(i);
+    const p = circles[0];
+    let dx = CG.carve.x - p.x, dy = CG.carve.y - p.y;
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const ang = Math.atan2(dy, dx);
+    spawnFoodCrumbs(p.x, p.y, ang, 60, ['#f6c7d3', '#e2b06d', '#fff3dc', '#f7b5c6'], 8);
+    fxSparks(p.x, p.y, 6, ['💗', '💕', '✨', '🧁']);
+  }
+  /* 😋 냠냠 먹기 — 한 번 누르면 스캘럽 한입 정확히 1번! */
   function cupcakeYum(){
-    if(C.eating) return;
     if(C.eaten){ LP.toast('냠냠! 이미 다 먹었어요 😋 🧹 새로 만들기!'); LP.sfx.tick(); return; }
-    C.eating = true; C.eatStart = performance.now(); C.bites = 0; C.bitePulse = 0; C.eaten = false;
-    LP.host.cheer('bakery', '냠냠냠~ 매그놀리아 컵케이크 최고야 😋');
-    LP.toast('😋 냠냠냠~ 달콤한 버터크림 컵케이크 한입!', 1700);
-    LP.sparks(fx, 50, 45, 8, ['😋', '✨', '🧁', '💛']);
-    syncChips(); updateHints();
+    if(C.bites >= BITES) return;
+    const i = C.bites;
+    C.bites++;
+    C.bitePulse = 1;
+    LP.sfx.chomp(i);
+    cupcakeBiteFx(i);
+    if(C.bites >= BITES){
+      C.eaten = true;
+      LP.host.cheer('bakery', '냠냠! 매그놀리아 컵케이크 다 먹었어요 😋');
+      LP.toast('😋 냠냠! 컵케이크를 다 먹었어요 ✨', 1900);
+      LP.sparks(fx, 50, 42, 10, ['💗', '💕', '✨', '🧁']);
+      syncChips(); updateHints();
+    } else {
+      LP.toast('😋 냠! 한입 냠냠 (' + (BITES - C.bites) + '한입 남았어요) 💗', 1100);
+      updateHints();
+    }
   }
   function cupcakeReset(){
-    C.color = 'pink'; C.tool = null; C.frosting = 0; C.frostAt = [];
-    C.eaten = false; C.eating = false; C.bites = 0; C.bitePulse = 0;
-    Object.keys(C.tops).forEach(k => { C.tops[k] = false; });
-    C.topAt = {}; C.dropPos = {};
-    crumbs = [];
+    C.color = 'pink'; C.tool = null; C.marks = []; C.bites = 0; C.eaten = false; C.bitePulse = 0; C.cheered = false;
+    crumbs = []; drag = null;
     LP.sfx.popSoft();
     syncChips(); updateHints();
   }
 
-  /* ---------- 캔버스 직접 터치 (톡 · 쓱) ---------- */
+  /* 방에 다시 들어오면 언제나 갓 구운 통 베이글 · 새 컵케이크! */
+  function resetFresh(){
+    B.kind = 'plain'; B.tool = null; B.marks = []; B.bites = 0; B.eaten = false; B.bitePulse = 0; B.cheered = false;
+    C.color = 'pink'; C.tool = null; C.marks = []; C.bites = 0; C.eaten = false; C.bitePulse = 0; C.cheered = false;
+    crumbs = []; drag = null;
+    setTab('bagel', true);
+  }
+
+  function toastOnce(msg){
+    const now = performance.now();
+    if(now - lastToastAt < 1400) return;
+    lastToastAt = now;
+    LP.toast(msg, 1500);
+  }
+
+  /* ---------- 캔버스 직접 터치 (톡 · 쓱 자유 그리기!) ---------- */
   function canvasPos(e){
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
   }
-  function placeAt(x, y){
-    if(S.tab === 'bagel') return placeBagel(x, y);
-    return placeCupcake(x, y);
-  }
+  function currentState(){ return S.tab === 'bagel' ? B : C; }
+  function inFood(x, y){ return S.tab === 'bagel' ? hitBagel(x, y) : hitCupcake(x, y); }
   function onDown(e){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    const st = currentState();
+    if(st.eaten){ toastOnce('냠냠 다 먹었어요! 🧹 새로 만들기로 또 만들어요'); return; }
+    if(!st.tool){ toastOnce('아래에서 토핑을 먼저 골라요 👇'); return; }
     const p = canvasPos(e);
-    dragging = true; lastDragAt = performance.now();
-    placeAt(p.x, p.y);
+    if(!inFood(p.x, p.y)) return;
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    drag = { id: e.pointerId, lastX: p.x, lastY: p.y, curX: p.x, curY: p.y };
+    applyDab(st, st.tool, p.x, p.y, null, true);
   }
   function onMove(e){
-    if(!dragging) return;
-    if(e.pointerType === 'mouse' && e.buttons === 0){ dragging = false; return; }
-    const now = performance.now();
-    if(now - lastDragAt < 200) return;
+    if(!drag || e.pointerId !== drag.id) return;
+    if(e.pointerType === 'mouse' && e.buttons === 0){ drag = null; return; }
+    const st = currentState();
+    const k = st.tool;
+    if(!k || st.eaten) return;
+    e.preventDefault();
     const p = canvasPos(e);
-    // 쓱— 문지르면: 버터크림은 한 층씩 차곡차곡, 아직 안 올린 토핑은 지나가다 톡 놓기
-    if(S.tab === 'bagel'){
-      if(B.tool && !B.tops[B.tool]) placeBagel(p.x, p.y);
-    } else if(C.tool){
-      if(C.tool === 'frosting'){ if(C.frosting < 3) placeCupcake(p.x, p.y); }
-      else if(!C.tops[C.tool]) placeCupcake(p.x, p.y);
+    drag.curX = p.x; drag.curY = p.y;
+    const sp = DAB_SPACING[k] || 44;
+    const dx = p.x - drag.lastX, dy = p.y - drag.lastY;
+    const d = Math.hypot(dx, dy);
+    if(d < sp) return;
+    const steps = Math.min(8, Math.ceil(d / sp));
+    let prev = { x: drag.lastX, y: drag.lastY };
+    for(let i = 1; i <= steps; i++){
+      const t = i / steps;
+      const x = drag.lastX + (p.x - drag.lastX) * t;
+      const y = drag.lastY + (p.y - drag.lastY) * t;
+      if(!inFood(x, y)){ prev = { x: x, y: y }; continue; }
+      applyDab(st, k, x, y, prev, false);
+      prev = { x: x, y: y };
     }
-    lastDragAt = now;
+    drag.lastX = p.x; drag.lastY = p.y;
   }
-  function onUp(){ dragging = false; }
+  function finishDrag(){
+    if(!drag) return;
+    const st = currentState();
+    const k = st.tool;
+    if(k && !st.eaten && drag.curX != null && inFood(drag.curX, drag.curY)){
+      const last = findLastMark(st, k);
+      const sp = DAB_SPACING[k] || 44;
+      // 손을 떼는 바로 그 자리에도 톡! — 지나간 꼬리가 짧아 남아도 손가락의 마지막 좌표에 정확히 찍어요
+      if(!last || Math.hypot(last.x - drag.curX, last.y - drag.curY) > sp * 0.3){
+        applyDab(st, k, drag.curX, drag.curY, null, false);
+      }
+    }
+    drag = null;
+  }
+  function onUp(e){
+    if(!drag) return;
+    if(e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    finishDrag();
+  }
 
   function init(){
     if(inited) return; inited = true;
@@ -724,14 +711,15 @@
   LP.rooms.bakery = {
     enter(){
       active = true; lastTs = 0;
+      resetFresh();
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     },
-    leave(){ active = false; dragging = false; cancelAnimationFrame(raf); },
+    leave(){ active = false; drag = null; cancelAnimationFrame(raf); },
     state: S,
-    debug: { setTab, bagelKind, pickBagelTool, placeBagel, bagelTop: pickBagelTool, bagelYum, bagelReset,
+    debug: { setTab, resetFresh, bagelKind, pickBagelTool, placeBagel, bagelTop: pickBagelTool, bagelYum, bagelReset,
       cupcakeColor, pickCupcakeTool, placeCupcake, cupcakeTop: pickCupcakeTool, cupcakeYum, cupcakeReset,
-      placeAt, B, C, BG, CG, BITES, BITE_MS }
+      hitBagel, hitCupcake, B, C, BG, CG, BITES, DAB_SPACING, BAGEL_TOOLS, CUPCAKE_TOOLS, bagelBiteCircles, cupcakeBiteCircles }
   };
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
