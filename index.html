@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#3a2412">
+<title>🗽 루시와 뉴욕 5번가 쇼핑해요 — 황금빛 가을 5번가 산책</title>
+<meta name="description" content="황금빛 가을 뉴욕 5번가에서 노는 힐링 놀이방! 🍂 5번가 가을 산책 · 💎 티파니 &amp; 루이비통 부티크 · 🥯 베이글 &amp; 매그놀리아 컵케이크 · 🎹 FAO 슈와츠 장난감 가게 · 🥟 차이나타운 딤섬 · 📸 뉴욕 5번가 스냅사진관.">
+<meta property="og:title" content="🗽 루시와 뉴욕 5번가 쇼핑해요">
+<meta property="og:description" content="황금빛 가을 5번가, 여섯 곳을 거닐어요 — 5번가 산책 · 티파니 부티크 · 베이글 &amp; 컵케이크 · FAO 장난감 가게 · 차이나타운 딤섬 · 5번가 스냅사진관">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lucyssam2000.github.io/lucy-5th/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BD%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/nyc-entry.webp" as="image">
+<style>
+@font-face{font-family:'Jua';src:url('assets/Jua-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Pretendard';src:url('assets/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+</style>
+<link rel="stylesheet" href="styles.css?v=1.0">
+</head>
+<body>
+<video id="snap-video" class="visually-hidden" playsinline muted></video>
+<input type="file" id="snap-file" class="visually-hidden" accept="image/*">
+<div id="print-area" aria-hidden="true"></div>
+<div id="toast" class="toast" hidden></div>
+<div id="watermark" class="watermark" aria-hidden="true"></div>
+
+<!-- ======================================================
+     저작권 3종 — 첫 방문 1회용 「사용 약속」 확인 모달
+     ====================================================== -->
+<div id="promise-modal" class="promise-modal" role="dialog" aria-modal="true" aria-labelledby="promise-title" hidden>
+  <div class="promise-card">
+    <div class="promise-heart" aria-hidden="true">🗽</div>
+    <h2 class="promise-title" id="promise-title">사용 약속</h2>
+    <div class="promise-pill free">학교·유치원·가정 무료</div>
+    <div class="promise-pill ban">유료 강의·학원·재배포 금지</div>
+    <button id="promise-ok" class="promise-btn" type="button">확인하고 시작</button>
+    <div class="promise-note">유료 강의·기관 사용은 인스타 DM 문의</div>
+    <div class="promise-copy">© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</div>
+  </div>
+</div>
+
+<!-- ======================================================
+     1. 입장 — 황금빛 가을 센트럴파크 & 5번가 (플라자 호텔 · 유리 큐브 애플스토어)
+     ====================================================== -->
+<section id="screen-entry" class="screen active" data-screen="entry">
+  <header class="room-bar">
+    <span class="brand-mini">🗽 루시와 뉴욕 5번가 쇼핑해요</span>
+    <div class="bar-theme"><button class="theme-btn" type="button" data-theme-btn aria-label="배경 테마">☀️ 자동</button></div>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body entry-body">
+    <div class="scene">
+      <div class="scene-back" style="background-image:url('assets/nyc-entry.webp')"></div>
+      <div class="scene-inner" id="entry-scene" data-theme="day">
+        <img class="scene-img" src="assets/nyc-entry.webp" alt="황금빛 가을 뉴욕 센트럴파크 남쪽 그랜드 아미 플라자, 오른쪽에 초록 지붕의 플라자 호텔과 왼쪽에 반짝이는 유리 큐브 애플스토어, 단풍잎과 은행잎이 흩날리는 5번가 입구" draggable="false">
+        <div class="sky-weather" aria-hidden="true"></div>
+        <div class="night-lights" id="entry-lights" aria-hidden="true"></div>
+        <div class="sky-stars" data-stars="entry" aria-hidden="true"></div>
+        <div class="leaffall" id="entry-leaves" aria-hidden="true"></div>
+        <div class="scene-veil entry-veil" aria-hidden="true"></div>
+        <div class="entry-sign">
+          <div class="entry-kicker">🗽 뉴욕 · 5번가 · 황금빛 가을</div>
+          <h1 class="entry-title">🗽 루시와 뉴욕 5번가 쇼핑해요</h1>
+          <p class="entry-sub">황금빛 가을 5번가, 여섯 곳을 거닐어요</p>
+        </div>
+        <footer class="entry-foot">
+          <button id="enter-btn" class="primary-btn enter-btn" type="button">🍂 5번가 산책 시작하기</button>
+        </footer>
+        <div class="copy-line entry-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     2. 5번가 안내도(허브) — 6개 방
+     ====================================================== -->
+<section id="screen-hub" class="screen" data-screen="hub">
+  <header class="room-bar">
+    <span class="brand-mini">🗽 루시와 뉴욕 5번가 쇼핑해요</span>
+    <div class="bar-theme"><button class="theme-btn" type="button" data-theme-btn aria-label="배경 테마">☀️ 자동</button></div>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body hub-body">
+    <div class="scene">
+      <div class="scene-back" style="background-image:url('assets/nyc-hub-map.webp')"></div>
+      <div class="scene-inner" id="hub-scene" data-theme="day">
+        <img class="scene-img" src="assets/nyc-hub-map.webp" alt="황금빛 가을 5번가를 그린 수채화 이야기 지도 — 센트럴파크 단풍, 플라자 호텔, 유리 큐브, 티파니 블루 보석 가게, 컵케이크 가게, 장난감 가게, 딤섬 식당" draggable="false">
+        <div class="sky-weather" aria-hidden="true"></div>
+        <div class="night-lights" id="hub-lights" aria-hidden="true"></div>
+        <div class="sky-stars" data-stars="hub" aria-hidden="true"></div>
+        <div class="leaffall leaffall-soft" id="hub-leaves" aria-hidden="true"></div>
+        <div class="scene-veil hub-veil" aria-hidden="true"></div>
+        <div class="hub-head">
+          <span class="hub-hi">🍂 황금빛 가을 5번가, 어서 와요!</span>
+        </div>
+        <div class="hub-rooms">
+          <button class="room-card rc-walk" data-go="walk" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-emoji">🍂</span>
+            <span class="rc-name">5번가 가을 산책</span>
+            <span class="rc-sub">센트럴파크 → 티파니</span>
+          </button>
+          <button class="room-card rc-boutique" data-go="boutique" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-badge">MAIN ✨</span>
+            <span class="rc-emoji">💎</span>
+            <span class="rc-name">티파니 &amp; 루이비통</span>
+            <span class="rc-sub">보석 고르기 · 블루 박스 포장</span>
+          </button>
+          <button class="room-card rc-bakery" data-go="bakery" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-emoji">🥯</span>
+            <span class="rc-name">베이글 &amp; 컵케이크</span>
+            <span class="rc-sub">뉴욕 베이글 · 매그놀리아</span>
+          </button>
+          <button class="room-card rc-toys" data-go="toys" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-emoji">🎹</span>
+            <span class="rc-name">FAO 슈와츠 장난감</span>
+            <span class="rc-sub">거대한 바닥 피아노</span>
+          </button>
+          <button class="room-card rc-dimsum" data-go="dimsum" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-emoji">🥟</span>
+            <span class="rc-name">차이나타운 딤섬</span>
+            <span class="rc-sub">찜통 뚜껑 톡 · 냠냠</span>
+          </button>
+          <button class="room-card rc-snap" data-go="snap" type="button">
+            <span class="rc-tape" aria-hidden="true"></span>
+            <span class="rc-emoji">📸</span>
+            <span class="rc-name">5번가 스냅사진관</span>
+            <span class="rc-sub">단풍 배경 5종 · AI 누끼</span>
+          </button>
+        </div>
+        <div class="hub-foot">마음 가는 곳을 톡 눌러 들어가 보세요 ✨</div>
+        <div class="copy-line hub-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-1. 🍂 5번가 가을 산책 (1인칭)
+     ====================================================== -->
+<section id="screen-walk" class="screen room" data-screen="walk">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">🍂 5번가 가을 산책</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body walk-body">
+    <div class="scene">
+      <div class="scene-back" style="background-image:url('assets/room-walk-1.webp')"></div>
+      <div class="scene-inner" id="walk-scene" data-theme="day">
+        <div class="walk-stage" id="walk-stage">
+          <div class="walk-frame" data-frame="0"><img src="assets/room-walk-1.webp" alt="센트럴파크 남쪽 그랜드 아미 플라자, 단풍나무와 은행나무가 잎을 흩날리며 5번가로 이어지는 가을 산책길" draggable="false"></div>
+          <div class="walk-frame" data-frame="1"><img src="assets/room-walk-2.webp" alt="5번가 도로를 따라 오른쪽에 초록 지붕의 플라자 호텔, 왼쪽에 유리 큐브 애플스토어가 보이는 1인칭 풍경" draggable="false"></div>
+          <div class="walk-frame" data-frame="2"><img src="assets/room-walk-3.webp" alt="왼쪽으로 긴 여행 가방과 가죽 소품이 진열된 루이비통 부티크 쇼윈도가 있는 5번가 인도" draggable="false"></div>
+          <div class="walk-frame" data-frame="3"><img src="assets/room-walk-4.webp" alt="티파니 블루 어닝과 파란 선물 상자가 빛나는 티파니 플래그십 매장 앞" draggable="false"></div>
+        </div>
+        <div class="leaffall" id="walk-leaves" aria-hidden="true"></div>
+        <div class="walk-veil" aria-hidden="true"></div>
+        <div class="walk-hud">
+          <span class="walk-badge" id="walk-badge">🌳 그랜드 아미 플라자 · 센트럴파크</span>
+          <span class="walk-count" id="walk-count">걸음 0 / 12</span>
+        </div>
+        <div class="walk-progress" aria-hidden="true"><span id="walk-progress-fill"></span></div>
+        <div class="walk-bar">
+          <button class="chip wbtn main" id="walk-step" type="button">🚶 한 걸음 걷기</button>
+          <button class="chip wbtn" id="walk-auto" type="button" aria-pressed="false">🚶‍♀️ 자동 산책</button>
+        </div>
+        <button class="chip wbtn tiffany-go" id="walk-to-tiffany" type="button" hidden>💎 티파니 들어가기</button>
+        <div class="copy-line walk-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-2. 💎 티파니 & 루이비통 부티크 (MAIN)
+     ====================================================== -->
+<section id="screen-boutique" class="screen room" data-screen="boutique">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">💎 티파니 &amp; 루이비통 부티크</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body boutique-body">
+    <img class="room-bg" src="assets/room-boutique.webp" alt="" draggable="false">
+    <div class="room-grid">
+      <div class="stage-col">
+        <div class="tabs" role="tablist" id="boutique-tabs">
+          <button class="tab on" type="button" role="tab" data-btab="pick">💎 보석 고르기</button>
+          <button class="tab" type="button" role="tab" data-btab="wrap">🎁 블루 박스 포장</button>
+        </div>
+        <div class="stage-card" id="boutique-stage-card">
+          <canvas id="boutique-canvas" width="900" height="700" aria-label="크리스털 쇼케이스 위에 놓인 보석과 티파니 블루 기프트 박스 포장 무대"></canvas>
+          <div class="stage-fx" id="boutique-fx" aria-hidden="true"></div>
+          <div class="keepsake-card" id="boutique-keepsake" hidden>
+            <span class="kc-ico">🎀</span>
+            <span class="kc-title">티파니 블루 기프트 박스</span>
+            <span class="kc-name" id="boutique-keepsake-name"></span>
+            <span class="kc-note">하얀 리본까지 완벽 완성! ✨</span>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl-col">
+        <!-- 보석 고르기 패널 -->
+        <div class="ctrl-panel" id="boutique-pick-panel">
+          <p class="ctrl-hint" id="boutique-hint">✨ 오늘의 쇼케이스 8가지! 마음에 드는 보석을 골라요</p>
+          <div class="piece-grid" id="boutique-pieces"></div>
+          <div class="btn-row">
+            <button id="boutique-wrap" class="primary-btn" type="button" disabled>🎁 블루 박스에 담기</button>
+            <button id="boutique-reset" class="ghost-btn" type="button">🔄 새 쇼케이스</button>
+          </div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+        <!-- 포장 패널 -->
+        <div class="ctrl-panel" id="boutique-wrap-panel" hidden>
+          <p class="ctrl-hint" id="wrap-hint">① 화이트 티슈를 사르르 접어요</p>
+          <div class="wrap-steps" id="wrap-steps">
+            <button class="chip wstep" type="button" data-wstep="tissue"><span class="ci">🤍</span>① 티슈 접기</button>
+            <button class="chip wstep" type="button" data-wstep="lid"><span class="ci">🟦</span>② 뚜껑 닫기</button>
+            <button class="chip wstep ribbon" type="button" data-wstep="ribbon"><span class="ci">🎀</span>하얀 리본 묶기!</button>
+          </div>
+          <div class="btn-row">
+            <button id="wrap-back" class="ghost-btn" type="button">← 보석 다시 고르기</button>
+          </div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-3. 🥯 베이글 & 매그놀리아 컵케이크
+     ====================================================== -->
+<section id="screen-bakery" class="screen room" data-screen="bakery">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">🥯 베이글 &amp; 매그놀리아 컵케이크</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body bakery-body">
+    <img class="room-bg" src="assets/room-bakery.webp" alt="" draggable="false">
+    <div class="room-grid">
+      <div class="stage-col">
+        <div class="tabs" role="tablist" id="bakery-tabs">
+          <button class="tab on" type="button" role="tab" data-btab2="bagel">🥯 뉴욕 베이글</button>
+          <button class="tab" type="button" role="tab" data-btab2="cupcake">🧁 매그놀리아 컵케이크</button>
+        </div>
+        <div class="stage-card" id="bakery-stage-card">
+          <canvas id="bakery-canvas" width="900" height="700" aria-label="따뜻한 나무 식탁 위에서 뉴욕 베이글과 매그놀리아 컵케이크를 만드는 무대"></canvas>
+          <div class="stage-fx" id="bakery-fx" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ctrl-col">
+        <!-- 베이글 패널 -->
+        <div class="ctrl-panel" id="bagel-panel">
+          <div class="chip-row" id="bagel-kind">
+            <button class="chip on" type="button" data-kind="plain"><span class="ci">🍥</span>플레인</button>
+            <button class="chip" type="button" data-kind="everything"><span class="ci">🌾</span>어니씽</button>
+          </div>
+          <p class="ctrl-hint" id="bagel-hint">베이글에 크림치즈를 듬뿍! 토핑을 골라 쏙쏙 올려요</p>
+          <div class="chip-grid" id="bagel-tools">
+            <button class="chip tool" type="button" data-ftop="cream"><span class="ci">🧀</span>크림치즈</button>
+            <button class="chip tool" type="button" data-ftop="salmon"><span class="ci">🐟</span>훈제연어</button>
+            <button class="chip tool" type="button" data-ftop="avocado"><span class="ci">🥑</span>아보카도</button>
+            <button class="chip tool" type="button" data-ftop="berry"><span class="ci">🍓</span>베리</button>
+            <button class="chip tool" type="button" data-ftop="honey"><span class="ci">🍯</span>꿀 듬뿍</button>
+          </div>
+          <div class="btn-row">
+            <button id="bagel-yum" class="primary-btn" type="button">😋 냠냠 먹기</button>
+            <button id="bagel-reset" class="ghost-btn" type="button">🧹 새로 만들기</button>
+          </div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+        <!-- 컵케이크 패널 -->
+        <div class="ctrl-panel" id="cupcake-panel" hidden>
+          <div class="chip-row" id="cupcake-color">
+            <button class="chip on" type="button" data-fcolor="pink"><span class="ci">🌸</span>핑크</button>
+            <button class="chip" type="button" data-fcolor="lavender"><span class="ci">💜</span>라벤더</button>
+            <button class="chip" type="button" data-fcolor="mint"><span class="ci">🌿</span>민트</button>
+          </div>
+          <p class="ctrl-hint" id="cupcake-hint">버터크림을 높이높이 짜고 토핑을 올려요!</p>
+          <div class="chip-grid" id="cupcake-tools">
+            <button class="chip tool" type="button" data-ctop="frosting"><span class="ci">🍦</span>버터크림</button>
+            <button class="chip tool" type="button" data-ctop="sprinkles"><span class="ci">🌈</span>스프링클</button>
+            <button class="chip tool" type="button" data-ctop="cherry"><span class="ci">🍒</span>체리</button>
+            <button class="chip tool" type="button" data-ctop="flower"><span class="ci">🌼</span>꽃</button>
+            <button class="chip tool" type="button" data-ctop="star"><span class="ci">⭐</span>골드스타</button>
+          </div>
+          <div class="btn-row">
+            <button id="cupcake-yum" class="primary-btn" type="button">😋 냠냠 먹기</button>
+            <button id="cupcake-reset" class="ghost-btn" type="button">🧹 새로 만들기</button>
+          </div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-4. 🎹 FAO 슈와츠 장난감 가게
+     ====================================================== -->
+<section id="screen-toys" class="screen room" data-screen="toys">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">🎹 FAO 슈와츠 장난감 가게</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body toys-body">
+    <div class="scene">
+      <div class="scene-back" style="background-image:url('assets/room-toys.webp')"></div>
+      <div class="scene-inner" id="toys-scene" data-theme="day">
+        <img class="scene-img" src="assets/room-toys.webp" alt="황금빛 조명이 가득한 장난감 백화점, 바닥 가득 펼쳐진 거대한 피아노 건반, 테디 베어와 장난감 병정, 목마, 북이 진열된 장난감 선반" draggable="false">
+        <div class="scene-veil toys-veil" aria-hidden="true"></div>
+        <div class="toys-ui">
+          <div class="toy-shelf" id="toy-shelf" aria-label="장난감 선반 — 톡 눌러 소리를 들어 보세요">
+            <button class="toy-btn" type="button" data-toy="teddy"><img src="assets/toy-teddy.webp" alt="테디 베어"><span>테디</span></button>
+            <button class="toy-btn" type="button" data-toy="soldier"><img src="assets/toy-soldier.webp" alt="장난감 병정"><span>병정</span></button>
+            <button class="toy-btn" type="button" data-toy="horse"><img src="assets/toy-horse.webp" alt="목마"><span>목마</span></button>
+            <button class="toy-btn" type="button" data-toy="drum"><img src="assets/toy-drum.webp" alt="북"><span>북</span></button>
+          </div>
+          <div class="toy-say" id="toy-say" aria-hidden="true"></div>
+          <div class="toys-spacer" aria-hidden="true"></div>
+          <div class="piano-wrap" id="piano-wrap">
+            <div class="piano-hint" id="piano-note">🎹 바닥 피아노를 톡톡! 손가락으로 쓱— 미끄러져도 좋아요</div>
+            <canvas id="piano-canvas" width="1000" height="560" aria-label="도부터 높은 도까지 여덟 개의 하얀 건반과 다섯 개의 검은 건반이 있는 거대한 바닥 피아노"></canvas>
+          </div>
+          <div class="toys-bar">
+            <button class="chip tbtn main" id="toys-song" type="button" aria-pressed="false">✨ 반짝반짝 작은 별</button>
+            <button class="chip tbtn" id="toys-song2" type="button" aria-pressed="false">🐑 메리 양</button>
+          </div>
+        </div>
+        <div class="copy-line toys-copy"><span>© <span class="js-year">2027</span> 루시쌤 (@lucy_ssam_2000)</span><span>유료 강의·기관 사용은 인스타 DM 문의</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-5. 🥟 차이나타운 딤섬 레스토랑
+     ====================================================== -->
+<section id="screen-dimsum" class="screen room" data-screen="dimsum">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">🥟 차이나타운 딤섬 레스토랑</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body dimsum-body">
+    <img class="room-bg" src="assets/room-dimsum.webp" alt="" draggable="false">
+    <div class="room-grid">
+      <div class="stage-col">
+        <div class="stage-card" id="dimsum-stage-card">
+          <canvas id="dimsum-canvas" width="900" height="700" aria-label="김이 모락모락 나는 대나무 찜통 세 개와 하얀 접시, 간장 종지가 놓인 딤섬 식탁 무대"></canvas>
+          <div class="stage-fx" id="dimsum-fx" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ctrl-col">
+        <div class="ctrl-panel" id="dimsum-panel">
+          <p class="ctrl-hint" id="dimsum-hint">김 나는 찜통 뚜껑을 톡! 열고, 딤섬을 톡 눌러 접시에 담아요</p>
+          <div class="dimsum-status" id="dimsum-status">🥟 접시에 담은 딤섬: 0개</div>
+          <div class="btn-row">
+            <button id="dimsum-soy" class="chip soy-btn" type="button"><span class="ci">🥢</span>간장·생강채 콕!</button>
+          </div>
+          <div class="btn-row">
+            <button id="dimsum-yum" class="primary-btn" type="button">😋 냠냠 먹기</button>
+            <button id="dimsum-reset" class="ghost-btn" type="button">🧺 새 찜통</button>
+          </div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================
+     3-6. 📸 뉴욕 5번가 스냅사진관
+     ====================================================== -->
+<section id="screen-snap" class="screen room" data-screen="snap">
+  <header class="room-bar">
+    <button class="home-btn" data-home type="button">← 다른 방으로</button>
+    <h2 class="room-title">📸 뉴욕 5번가 스냅사진관</h2>
+    <div class="bar-sounds"></div>
+  </header>
+  <div class="screen-body room-body snap-body">
+    <img class="room-bg" src="assets/room-walk-4.webp" alt="" draggable="false">
+    <div class="room-grid snap-grid">
+      <div class="stage-col">
+        <div class="snap-card" id="snap-card">
+          <canvas id="snap-canvas" width="900" height="1125" aria-label="뉴욕 5번가의 가을 배경 앞에서 찍는 스냅사진 미리보기"></canvas>
+          <div class="snap-flash" id="snap-flash" aria-hidden="true"></div>
+          <div class="snap-count" id="snap-count" hidden></div>
+          <div class="snap-shot-mark" id="snap-shot-mark" hidden>찰칵! 📸</div>
+        </div>
+      </div>
+      <!-- 📸 찰칵! 셔터 독 — 뷰파인더 바로 아래(스크롤하면 상단에 착 붙어 따라와요) -->
+      <div class="snap-dock" id="snap-dock">
+        <button id="snap-shoot" class="primary-btn shoot-btn" type="button">📸 찰칵!</button>
+        <button id="snap-save" class="ghost-btn" type="button" disabled>💾 저장</button>
+        <button id="snap-print" class="ghost-btn" type="button" disabled>🖨️ 인쇄</button>
+      </div>
+      <div class="ctrl-col">
+        <div class="ctrl-panel snap-panel">
+          <div class="ctrl-label">누구를 찍을까요?</div>
+          <div class="chip-row wrap" id="snap-source">
+            <button class="chip src on" type="button" data-src="avatar-lucy"><span class="ci">👧</span>루시</button>
+            <button class="chip src" type="button" data-src="cam"><span class="ci">📷</span>카메라</button>
+            <button class="chip src" type="button" data-src="upload"><span class="ci">🖼️</span>사진 올리기</button>
+          </div>
+          <div class="ctrl-label">어떤 5번가 배경으로? <small>← 옆으로 밀어 보세요 →</small></div>
+          <div class="chip-row snap-bgrow" id="snap-bg">
+            <button class="chip bgchip on" type="button" data-bg="park"><span class="ci">🍁</span>센트럴파크 단풍</button>
+            <button class="chip bgchip" type="button" data-bg="plaza"><span class="ci">🏨</span>플라자 호텔</button>
+            <button class="chip bgchip" type="button" data-bg="tiffany"><span class="ci">💎</span>티파니 앞</button>
+            <button class="chip bgchip" type="button" data-bg="timesquare"><span class="ci">🌃</span>타임스퀘어 야경</button>
+            <button class="chip bgchip" type="button" data-bg="apple"><span class="ci">🧊</span>유리 큐브 애플스토어</button>
+          </div>
+          <div class="slider-row">
+            <label for="snap-bokeh">🌫️ 배경 흐림 ↔ ✨ 선명</label>
+            <input type="range" id="snap-bokeh" min="0" max="100" value="46">
+            <output id="snap-bokeh-out">46</output>
+          </div>
+          <div class="ctrl-label">필름 감성</div>
+          <div class="chip-row" id="snap-filter">
+            <button class="chip fchip on" type="button" data-filter="autumn"><span class="ci">🍂</span>가을 낮</button>
+            <button class="chip fchip" type="button" data-filter="sunset"><span class="ci">🌇</span>노을</button>
+            <button class="chip fchip" type="button" data-filter="bw"><span class="ci">🎞️</span>흑백</button>
+            <button class="chip fchip on" type="button" id="snap-stamp-btn" aria-pressed="true">📅 NEW YORK 2027</button>
+          </div>
+          <div class="snap-airow">
+            <button class="chip ai-chip on" type="button" id="snap-cutout" aria-pressed="true">✂️ 자동 누끼</button>
+            <button class="chip ai-chip on" type="button" id="snap-sticker" aria-pressed="true">🤍 흰 스티커 테두리</button>
+          </div>
+          <div class="ai-note" id="snap-ai-note">🔒 사진은 휴대폰 안에서만 처리돼요</div>
+          <div class="room-notice">유료 강의·기관 사용은 인스타 DM 문의</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="js/core.js?v=1.0"></script>
+<script src="js/walk.js?v=1.0"></script>
+<script src="js/boutique.js?v=1.0"></script>
+<script src="js/bakery.js?v=1.0"></script>
+<script src="js/toys.js?v=1.0"></script>
+<script src="js/dimsum.js?v=1.0"></script>
+<script src="js/snap.js?v=1.0"></script>
+<script src="js/main.js?v=1.0"></script>
+</body>
+</html>
