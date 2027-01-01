@@ -350,14 +350,17 @@
   function drawSoyOn(c, x, y, n){
     n = Math.max(1, n || 1);
     c.save();
-    // 간장을 콕! 누를 때마다 점점 진하고 풍성하게 촉촉-
-    const layers = Math.min(n, 5);
+    // 간장을 콕! 누를 때마다 촉촉하게 한 겹씩 — 여러 번 눌러도 맛있게 보이도록 옅은 간장 줄무늬로
+    const layers = Math.min(n, 6);
     for(let k = 0; k < layers; k++){
-      const ox = x - 8 + ((k % 3) - 1) * 15;
-      const oy = y - 4 + (k % 2 ? 5 : -4) + (k >= 3 ? 7 : 0);
-      c.fillStyle = 'rgba(84, 42, 14, ' + (0.5 + 0.09 * Math.min(k, 3)).toFixed(2) + ')';
-      c.beginPath(); c.ellipse(ox, oy, 22, 12, -0.2 + (k - 1) * 0.22, 0, Math.PI * 2); c.fill();
+      const ox = x - 8 + ((k % 3) - 1) * 16 + (k >= 3 ? (k % 2 ? 6 : -6) : 0);
+      const oy = y - 4 + (k % 2 ? 5 : -4) + (k >= 3 ? 3 : 0);
+      c.fillStyle = 'rgba(96, 50, 16, ' + Math.min(0.6, 0.44 + 0.04 * k).toFixed(2) + ')';
+      c.beginPath(); c.ellipse(ox, oy, 17 - (k >= 3 ? 4 : 0), 8.5 - (k >= 3 ? 2 : 0), -0.2 + (k - 1) * 0.22, 0, Math.PI * 2); c.fill();
     }
+    // 윤기 나는 간장 하이라이트
+    c.fillStyle = 'rgba(255,232,180,.4)';
+    c.beginPath(); c.ellipse(x - 12, y - 6, 5, 2.2, -0.3, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#f3d48a'; c.lineWidth = 3.5; c.lineCap = 'round';
     const ging = [[-26, -14], [-18, -22], [-30, -2]];
     for(let k = 0; k < Math.min(3, 1 + (n > 1 ? 1 : 0) + (n > 2 ? 1 : 0)); k++){
