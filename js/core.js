@@ -285,22 +285,26 @@
      + 가을 바람 앰비언트 (바람만)
      ========================================================= */
   const Sound = LP.sound = {
-    sfxOn: true, breezeOn: true,
+    // 🔇 v2.2 — 모든 앱은 소리 OFF에서 시작 (사용자가 직접 켤 때만)
+    sfxOn: false, breezeOn: false,
     ctx: null, master: null, _noise: null,
+    masterBase: 0.9,
     breezeNode: null,
+    stoppers: [],
     init(){
       if(this.ctx) return this.ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return null;
       try{ this.ctx = new AC(); }catch(e){ return null; }
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.9;
+      this.master.gain.value = this.masterBase;
       this.master.connect(this.ctx.destination);
       return this.ctx;
     },
     ensure(){
       const c = this.init();
-      if(c && c.state === 'suspended') c.resume().catch(() => {});
+      // 🔇 v2.2 — 소리·바람이 모두 OFF면 깨우지 않는다
+      if(c && c.state === 'suspended' && (this.sfxOn || this.breezeOn)) c.resume().catch(() => {});
       return c;
     },
     noiseBuffer(){
@@ -314,8 +318,42 @@
       return buf;
     }
   };
-  Sound.sfxOn = LP.store.get('sfx', true) !== false;
-  Sound.breezeOn = LP.store.get('breeze', true) !== false;
+  // 🔇 v2.2 — 이전에 저장된 '켬' 상태는 무시한다. 페이지를 열면 늘 소리 OFF로 시작.
+  Sound.sfxOn = false;
+  Sound.breezeOn = false;
+
+  /* ---------- 🔇 v2.2 — 모든 소리 즉시 정지 도우미 ---------- */
+  Sound.addStopper = function(fn){
+    if(typeof fn === 'function' && this.stoppers.indexOf(fn) < 0) this.stoppers.push(fn);
+  };
+  Sound.stopAllLoops = function(){
+    this.stoppers.slice().forEach(fn => { try{ fn(); }catch(e){ console.error(e); } });
+  };
+  Sound.muteMaster = function(v){
+    if(!this.ctx || !this.master) return;
+    try{
+      const t = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setValueAtTime(v, t);
+      this.master.gain.value = v;
+    }catch(e){}
+  };
+  // 🔇 앱을 나가거나 숨기거나 닫을 때: 바람·효과음 전부 즉시 정지
+  Sound.silenceAll = function(){
+    Sound.sfxOn = false; Sound.breezeOn = false;
+    document.querySelectorAll('audio').forEach(a => {
+      try{ a.pause(); }catch(e){}
+      try{ a.currentTime = 0; }catch(e){}
+    });
+    try{ this.stopAllLoops(); }catch(e){}
+    this.muteMaster(0);
+    try{ if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }catch(e){}
+    document.documentElement.classList.add('breeze-off');
+    try{ this.syncButtons(); }catch(e){}
+  };
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) Sound.silenceAll(); });
+  window.addEventListener('pagehide', function(){ Sound.silenceAll(); });
+  window.addEventListener('beforeunload', function(){ Sound.silenceAll(); });
 
   function ctxIfOn(){
     if(!Sound.sfxOn) return null;
@@ -375,6 +413,7 @@
 
   /* ---------- 가을 바람 앰비언트 ---------- */
   Sound.startBreeze = function(){
+    if(document.hidden || !this.breezeOn) return;   // 🔇 v2.2 — 숨김·OFF 동안에는 시작 금지
     const c = this.ensure(); if(!c || this.breezeNode) return;
     try{
       const src = c.createBufferSource(); src.buffer = this.noiseBuffer(); src.loop = true;
@@ -392,24 +431,41 @@
   };
   Sound.stopBreeze = function(){
     const n = this.breezeNode; if(!n) return; this.breezeNode = null;
-    try{
-      const c = this.ctx, t = c.currentTime;
-      n.g.gain.cancelScheduledValues(t);
-      n.g.gain.setValueAtTime(Math.max(0.0001, n.g.gain.value), t);
-      n.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-      n.src.stop(t + 0.55); n.lfo.stop(t + 0.55);
-    }catch(e){}
+    // 🔇 v2.2 — 즉시 정지: 게인 0 + 소스·LFO stop + 연결 해제
+    const c = this.ctx;
+    try{ n.g.gain.cancelScheduledValues(c.currentTime); n.g.gain.setValueAtTime(0, c.currentTime); }catch(e){}
+    try{ n.src.stop(); }catch(e){}
+    try{ n.lfo.stop(); }catch(e){}
+    try{ n.src.disconnect(); }catch(e){}
+    try{ n.lfo.disconnect(); }catch(e){}
+    try{ n.g.disconnect(); }catch(e){}
   };
+  Sound.addStopper(function(){ Sound.stopBreeze(); });
   Sound.toggleBreeze = function(){
-    Sound.breezeOn = !Sound.breezeOn; this.ensure();
+    Sound.breezeOn = !Sound.breezeOn;
     LP.store.set('breeze', Sound.breezeOn);
-    if(Sound.breezeOn) Sound.startBreeze(); else Sound.stopBreeze();
+    if(Sound.breezeOn){ this.ensure(); this.muteMaster(this.masterBase); Sound.startBreeze(); }
+    else {
+      Sound.stopBreeze();
+      if(!Sound.sfxOn){ this.muteMaster(0); try{ if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(()=>{}); }catch(e){} }
+    }
     document.documentElement.classList.toggle('breeze-off', !Sound.breezeOn);
     Sound.syncButtons();
   };
   Sound.toggleSfx = function(){
-    Sound.sfxOn = !Sound.sfxOn; this.ensure();
+    Sound.sfxOn = !Sound.sfxOn;
     LP.store.set('sfx', Sound.sfxOn);
+    if(Sound.sfxOn){
+      this.ensure();
+      this.muteMaster(this.masterBase);
+    } else {
+      // 🔇 v2.2 — 소리 OFF → 가을 바람까지 즉시 정지, 마스터 0, 컨텍스트 재움
+      Sound.breezeOn = false; LP.store.set('breeze', false);
+      Sound.stopBreeze();
+      document.documentElement.classList.add('breeze-off');
+      this.muteMaster(0);
+      try{ if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(()=>{}); }catch(e){}
+    }
     Sound.syncButtons();
     if(Sound.sfxOn) LP.sfx.tick();
   };
@@ -839,11 +895,11 @@
     }
   };
   LP.initNav = function(){
-    // 첫 사용자 제스처에서 오디오 깨우기 + 가을 바람 시작
+    // 첫 사용자 제스처 — 🔇 v2.2: 자동으로 바람·소리를 켜지 않는다
     let unlocked = false;
     const unlock = () => {
       if(unlocked) return; unlocked = true;
-      if(Sound.breezeOn) Sound.startBreeze();
+      if(Sound.sfxOn || Sound.breezeOn) Sound.ensure();
     };
     window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
     window.addEventListener('keydown', unlock, { capture: true });
